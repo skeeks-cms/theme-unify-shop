@@ -96,6 +96,11 @@ JS
         <meta itemprop="price" content="<?= number_format((float)$priceHelper->minMoney->amount, 2, '.', ''); ?>">
         <meta itemprop="priceCurrency" content="<?= $priceHelper->minMoney->currency->code; ?>">
         <meta itemprop="priceValidUntil" content="<?= date('Y-m-d', strtotime('+1 week')); ?>">
+        <?= $this->render("@app/views/modules/cms/content-element/_product-unit-price", [
+            'unit'     => \skeeks\cms\themes\unifyshop\helpers\ProductUnitPrice::forMeasure($shopProduct->measure),
+            'price'    => number_format((float)$priceHelper->minMoney->amount, 2, '.', ''),
+            'currency' => $priceHelper->minMoney->currency->code,
+        ]); ?>
         <? endif; ?>
 
         <?= $this->render("@app/views/modules/cms/content-element/_product-availability", [
@@ -442,6 +447,11 @@ JS
             <meta itemprop="price" content="<?= number_format((float)$priceHelper->minMoney->amount, 2, '.', ''); ?>">
             <meta itemprop="priceCurrency" content="<?= $priceHelper->minMoney->currency->code; ?>">
             <meta itemprop="priceValidUntil" content="<?= date('Y-m-d', strtotime('+1 week')); ?>">
+            <?= $this->render("@app/views/modules/cms/content-element/_product-unit-price", [
+                'unit'     => \skeeks\cms\themes\unifyshop\helpers\ProductUnitPrice::forMeasure($offerShopProduct->measure),
+                'price'    => number_format((float)$priceHelper->minMoney->amount, 2, '.', ''),
+                'currency' => $priceHelper->minMoney->currency->code,
+            ]); ?>
             <? endif; ?>
             <?= $this->render("@app/views/modules/cms/content-element/_product-availability", [
                 'availability' => \skeeks\cms\themes\unifyshop\helpers\ProductAvailability::forSite($shopStoreProducts),
