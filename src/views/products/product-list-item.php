@@ -5,61 +5,17 @@
  * @copyright 2010 SkeekS (СкикС)
  * @date 06.03.2015
  *
- * @var \skeeks\cms\shop\models\ShopProduct           $shopProduct
- * @var \skeeks\cms\shop\models\ShopCmsContentElement $model
- * @var \skeeks\cms\shop\models\ShopCmsContentElement $infoModel
- * @var                                               $this yii\web\View
+ * @var $this yii\web\View
+ * @var $model \skeeks\cms\shop\models\ShopCmsContentElement
+ * @var $cardData \skeeks\cms\shop\helpers\ProductCardData|null данные списка
  */
 \skeeks\cms\themes\unifyshop\assets\components\ShopUnifyProductCardAsset::register($this);
 \skeeks\cms\themes\unify\assets\FontAwesomeAsset::register($this);
 \skeeks\cms\themes\unify\assets\VanillaLazyLoadAsset::register($this);
 
-$shopProduct = $model->shopProduct;
-//Если этот товар привязан к главному
-$infoModel = $model;
-
-if ($model->main_cce_id) {
-    $shopMainProduct = $model->mainCmsContentElement->shopProduct;
-    if ($shopMainProduct->isOfferProduct) {
-        $infoModel = $shopMainProduct->shopProductWhithOffers->cmsContentElement;
-    } else {
-        $infoModel = $model->mainCmsContentElement;
-    }
-}
-
-$priceHelper = \Yii::$app->shop->shopUser->getProductPriceHelper($model);
-
-
-$hasCardData = isset($cardData) && $cardData instanceof \skeeks\cms\shop\helpers\ProductCardData
-    && $cardData->hasProduct($shopProduct->id);
-$shopStoreProducts = $hasCardData ? $cardData->getStoreProducts($shopProduct->id)
-    : $shopProduct->getShopStoreProducts(\Yii::$app->shop->allStores)->all();
-$quantityAvailable = 0;
-if ($shopStoreProducts) {
-    foreach ($shopStoreProducts as $shopStoreProduct) {
-        $quantityAvailable = $quantityAvailable + $shopStoreProduct->quantity;
-    }
-}
-
-$isShowPrice = false;
-if ($priceHelper && \Yii::$app->cms->cmsSite->shopSite->is_show_prices) {
-    $isShowPrice = true;
-
-    //нужно проверить наличие; если товары не в наличии разрешено класть в корзину, цену показываем всегда
-    if (\Yii::$app->cms->cmsSite->shopSite->is_show_prices_only_quantity && !\Yii::$app->cms->cmsSite->shopSite->is_show_product_no_quantity) {
-
-        if ($shopStoreProducts) {
-            if ($quantityAvailable > 0) {
-                $isShowPrice = true;
-            } else {
-                $isShowPrice = false;
-            }
-        } else {
-            $isShowPrice = true;
-        }
-
-    }
-}
+// Цена, скидка, наличие, кнопка, чьи название и фото — всё решает ProductCard, здесь только вёрстка.
+$card = new \skeeks\cms\shop\helpers\ProductCard($model, $cardData ?? null);
+$shopProduct = $card->shopProduct;
 
 ?>
 <? echo \yii\helpers\Html::beginTag("div", [
@@ -71,32 +27,26 @@ if ($priceHelper && \Yii::$app->cms->cmsSite->shopSite->is_show_prices) {
 
 <?
 
-$isAdded = $hasCardData ? $cardData->isFavorite($shopProduct->id) : \Yii::$app->shop->cart->getShopFavoriteProducts()->andWhere(['shop_product_id' => $shopProduct->id])->exists();
-$isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii::$app->shop->shopUser->getCmsCompareElements()->andWhere(['cms_content_element_id' => $shopProduct->id])->exists();
+$isAdded = $card->isFavorite();
+$isCompireAdded = $card->isCompared();
 ?>
 
 
 <div class="sx-product-card--photo">
     <?php echo \Yii::$app->adult->renderBlocked($model); ?>
 
-    <a href="<?= $model->url; ?>" data-pjax="0">
-        <? if ($infoModel->mainProductImage) : ?>
+    <a href="<?= $card->getUrl(); ?>" data-pjax="0">
+        <? if ($card->getImage()) : ?>
             <?php if (\Yii::$app->mobileDetect->isDesktop) : ?>
 
                 <?php if ($this->theme->product_list_images == 1) : ?>
                     <?
                     \skeeks\cms\themes\unifyshop\assets\ProductListImagesAsset::register($this);
-
-                    $images = [];
-                    $images[] = $infoModel->mainProductImage;
-                    if ($infoModel->images) {
-                        $images = \yii\helpers\ArrayHelper::merge($images, $infoModel->images);
-                    }
                     ?>
                     <div class="sx-list-images">
                         <?
                         $counter = 0;
-                        foreach ($images as $image) : ?>
+                        foreach ($card->getImages() as $image) : ?>
                             <? $counter++;
 
                             $preview = \Yii::$app->imaging->getPreview($image,
@@ -114,8 +64,8 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
                                      src="<?php echo \Yii::$app->cms->image1px; ?>"
                                      data-src="<?= $preview->src; ?>"
 
-                                     title="<?= \yii\helpers\Html::encode($infoModel->productName); ?>"
-                                     alt="<?= \yii\helpers\Html::encode($infoModel->productName); ?>"/>
+                                     title="<?= \yii\helpers\Html::encode($card->getName()); ?>"
+                                     alt="<?= \yii\helpers\Html::encode($card->getName()); ?>"/>
                             <? endif; ?>
                         <? endforeach; ?>
                     </div>
@@ -126,9 +76,7 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
                     <?
                     \skeeks\cms\themes\unifyshop\assets\ProductListImagesV2Asset::register($this);
 
-                    $secondImage = null;
-
-                    $preview = \Yii::$app->imaging->getPreview($infoModel->mainProductImage,
+                    $preview = \Yii::$app->imaging->getPreview($card->getImage(),
                         new \skeeks\cms\components\imaging\filters\Thumbnail([
                             'w'          => $this->theme->catalog_img_preview_width,
                             'h'          => $this->theme->catalog_img_preview_height,
@@ -137,9 +85,7 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
                         ]), $model->code
                     );
 
-                    if ($infoModel->images) {
-                        $secondImage = $infoModel->images[0];
-                    }
+                    $secondImage = $card->getImages()[1] ?? null;
 
 
                     ?>
@@ -161,7 +107,7 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
                             ?>
                             data-second-src="<?php echo $preview->src; ?>"
                         <? endif; ?>
-                         title="<?= \yii\helpers\Html::encode($infoModel->productName); ?>" alt="<?= \yii\helpers\Html::encode($infoModel->productName); ?>"/>
+                         title="<?= \yii\helpers\Html::encode($card->getName()); ?>" alt="<?= \yii\helpers\Html::encode($card->getName()); ?>"/>
 
                 <?php endif; ?>
 
@@ -169,7 +115,7 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
             <?php else : ?>
 
                 <?
-                $preview = \Yii::$app->imaging->getPreview($infoModel->mainProductImage,
+                $preview = \Yii::$app->imaging->getPreview($card->getImage(),
                     new \skeeks\cms\components\imaging\filters\Thumbnail([
                         'w'          => $this->theme->catalog_img_preview_width,
                         'h'          => $this->theme->catalog_img_preview_height,
@@ -182,17 +128,17 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
                      style="aspect-ratio: <?php echo $preview->cssAspectRatio; ?>;"
                      src="<?php echo \Yii::$app->cms->image1px; ?>"
                      data-src="<?= $preview->src; ?>"
-                     title="<?= \yii\helpers\Html::encode($infoModel->productName); ?>" alt="<?= \yii\helpers\Html::encode($infoModel->productName); ?>"/>
+                     title="<?= \yii\helpers\Html::encode($card->getName()); ?>" alt="<?= \yii\helpers\Html::encode($card->getName()); ?>"/>
             <?php endif; ?>
 
 
         <? else : ?>
-            <img class="img-fluid to-cart-fly-img" src="<?= \skeeks\cms\helpers\Image::getCapSrc(); ?>" alt="<?= $infoModel->productName; ?>">
+            <img class="img-fluid to-cart-fly-img" src="<?= \skeeks\cms\helpers\Image::getCapSrc(); ?>" alt="<?= $card->getName(); ?>">
         <? endif; ?>
     </a>
-    <? if ($priceHelper->hasDiscount) : ?>
-        <? $percent = round($priceHelper->percent * 100, 0); ?>
-        <? if ($percent > 0) : ?>
+    <? if ($card->hasDiscount()) : ?>
+        <? $percent = $card->getDiscountPercent(); ?>
+        <? if ($percent) : ?>
             <div class="sx-product-card--sale">
                 <div><span class="number">-<?= $percent; ?></span><span class="percent">%</span></div>
                 <div class="caption">скидка</div>
@@ -206,7 +152,7 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
         /**
          * @var \skeeks\cms\models\CmsContentPropertyEnum[] $enumLabels
          */
-        $enumLabels = $infoModel->relatedPropertiesModel->getEnumByAttribute(\Yii::$app->shop->cmsContentPropertyStiker->code);
+        $enumLabels = $card->getLabels();
         if ($enumLabels) :
         ?>
 
@@ -225,21 +171,21 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
     <div>
     <? if (isset($shopProduct)) : ?>
         <div class="">
-            <? if ($isShowPrice) : ?>
+            <? if ($card->isPriceVisible()) : ?>
                 <?
                 $prefix = "";
-                if ($shopProduct->isOffersProduct) {
+                if ($card->isPriceFrom()) {
                     $prefix = \Yii::t('skeeks/unify-shop', 'from')." ";
                 }
                 ?>
-                <? if ($priceHelper->hasDiscount && (float)$priceHelper->minMoney->getAmount() > 0) : ?>
-                    <span class="new sx-new-price sx-list-new-price g-color-primary" data-amount="<?= $priceHelper->minMoney->getAmount(); ?>"><?= $prefix; ?><?= $priceHelper->minMoney; ?></span>
-                    <span class="old sx-old-price sx-list-old-price" data-amount="<?= $priceHelper->minMoney->getAmount(); ?>"><?= $prefix; ?><?= $priceHelper->basePrice->money; ?></span>
+                <? if ($card->hasOldPrice()) : ?>
+                    <span class="new sx-new-price sx-list-new-price g-color-primary" data-amount="<?= $card->getPriceMoney()->getAmount(); ?>"><?= $prefix; ?><?= $card->getPriceMoney(); ?></span>
+                    <span class="old sx-old-price sx-list-old-price" data-amount="<?= $card->getPriceMoney()->getAmount(); ?>"><?= $prefix; ?><?= $card->getOldPriceMoney(); ?></span>
                 <? else : ?>
-                    <? if ((float)$priceHelper->minMoney->getAmount() > 0) : ?>
-                        <div class="new sx-new-price sx-list-new-price g-color-primary" data-amount="<?= $priceHelper->minMoney->getAmount(); ?>"><?= $prefix; ?><?= $priceHelper->minMoney; ?>
+                    <? if ($card->hasPrice()) : ?>
+                        <div class="new sx-new-price sx-list-new-price g-color-primary" data-amount="<?= $card->getPriceMoney()->getAmount(); ?>"><?= $prefix; ?><?= $card->getPriceMoney(); ?>
                             <? if ($this->theme->catalog_is_show_measure == 1) : ?>
-                                <span class="sx-measure">/ <?= $shopProduct->measure->symbol; ?></span>
+                                <span class="sx-measure">/ <?= $card->getMeasureSymbol(); ?></span>
                             <? endif; ?>
                         </div>
                     <? endif; ?>
@@ -263,19 +209,14 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
         </div>
     <? endif; ?>
     <div class="sx-product-card--title">
-        <a href="<?= $model->url; ?>" title="<?= $model->productName; ?>" data-pjax="0" class="sx-product-card--title-a sx-main-text-color g-text-underline--none--hover"><?= $infoModel->productName; ?></a>
+        <a href="<?= $card->getUrl(); ?>" title="<?= $card->getOwnName(); ?>" data-pjax="0" class="sx-product-card--title-a sx-main-text-color g-text-underline--none--hover"><?= $card->getName(); ?></a>
     </div>
     </div>
     <? if (isset($shopProduct)) : ?>
         <div class="sx-product-card--actions">
-            <? if ($priceHelper && (float)$priceHelper->minMoney->getAmount() == 0
-                &&
-                \Yii::$app->cms->cmsSite->shopSite->is_show_cart
-            ) : ?>
+            <? /* Ветки отличаются только пробелами: вывод прежний до байта. */ if ($card->isFreeCartAction()) : ?>
 
-                <? if (
-                    //$shopProduct->quantity > 0 &&
-                    \Yii::$app->skeeks->site->shopSite->is_show_button_no_price && !$shopProduct->isOffersProduct) : ?>
+                <? if ($card->getAction() === $card::ACTION_CART) : ?>
 
 
                     <?= \yii\helpers\Html::tag('button', "<i class=\"icon cart\"></i>".\Yii::t('skeeks/unify-shop', 'To cart'), [
@@ -287,21 +228,13 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
                 <? else : ?>
                     <?= \yii\helpers\Html::tag('a', "Подробнее", [
                         'class' => 'btn btn-primary',
-                        'href'  => $model->url,
+                        'href'  => $card->getUrl(),
                         'data'  => ['pjax' => 0],
                     ]); ?>
                 <? endif; ?>
 
             <? else : ?>
-                <?
-
-
-                if (
-                    (!$shopStoreProducts || $quantityAvailable > 0 || \Yii::$app->cms->cmsSite->shopSite->is_show_product_no_quantity)
-                    &&
-                    \Yii::$app->cms->cmsSite->shopSite->is_show_cart
-                    && !$shopProduct->isOffersProduct
-                ) : ?>
+                <? if ($card->getAction() === $card::ACTION_CART) : ?>
 
 
                     <?= \yii\helpers\Html::tag('button', "<i class=\"icon cart\"></i>".\Yii::t('skeeks/unify-shop', 'To cart'), [
@@ -312,7 +245,7 @@ $isCompireAdded = $hasCardData ? $cardData->isCompared($shopProduct->id) : \Yii:
                 <? else : ?>
                     <?= \yii\helpers\Html::tag('a', "Подробнее", [
                         'class' => 'btn btn-primary',
-                        'href'  => $model->url,
+                        'href'  => $card->getUrl(),
                         'data'  => ['pjax' => 0],
                     ]); ?>
                 <? endif; ?>
