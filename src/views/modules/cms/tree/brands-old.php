@@ -437,7 +437,7 @@ $dataProvider->setTotalCount($totalOffers);
         ]); ?>
 
         <div class="sx-catalog-h1-wrapper">
-            <div><h1 class="sx-breadcrumbs-h1 sx-catalog-h1"><?php echo $model->seoName; ?><?php echo $filtersNames ? " + ".implode(" + ", $filtersNames) : ""; ?></h1></div>
+            <div><h1 class="sx-breadcrumbs-h1 sx-catalog-h1"><?php echo $model->seoName; ?><?php echo $filtersNames ? " + ".\yii\helpers\Html::encode(implode(" + ", $filtersNames)) : ""; ?></h1></div>
             <div class="sx-catalog-total-offers" style="color: #979797;
     margin-top: auto;
     margin-left: 12px;
