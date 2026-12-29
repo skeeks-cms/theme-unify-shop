@@ -4,7 +4,8 @@
  *
  * - в шаблоне нет ни одного правила магазина, прежнего расчёта «на случай старого cms-shop» нет;
  * - composer.json требует выпуск магазина, в котором ProductCard есть;
- * - шаблон зовёт только открытые методы ProductCard.
+ * - шаблон зовёт только открытые методы ProductCard;
+ * - списки, слайдер и сравнение загружают данные карточек разом и передают их карточке.
  *
  * php -d short_open_tag=1 tests/product-list-item.php [путь к пакету cms-shop]
  */
@@ -34,4 +35,10 @@ $check(count($calls[1]) > 10, 'шаблон берёт ответы у ProductCa
 foreach (array_unique($calls[1]) as $method) {
     $check(strpos($class, "public function $method(") !== false, "у ProductCard нет метода $method");
 }
+foreach (['products/product-list', 'widgets/ContentElementsCmsWidget/products-stick', 'modules/shop/compare/index'] as $view) {
+    $list = file_get_contents("$theme/src/views/$view.php");
+    $check(substr_count($list, 'ProductCardData::load(') === 1 && strpos($list, "'cardData' => \$cardData") !== false, "$view: данные карточек не загружаются разом");
+    $check(strpos($list, 'class_exists') === false, "$view: осталась ветка для старого cms-shop");
+}
+$check(strpos(file_get_contents($theme.'/src/views/modules/shop/favorite/index.php'), "with(['image', 'images'])") !== false, 'избранное: фотографии читаются у каждого товара');
 echo 'OK: правил магазина в карточке нет, методов ProductCard '.count(array_unique($calls[1])).", требование $require\n";

@@ -17,7 +17,7 @@ $dataProvider = new \yii\data\ActiveDataProvider([
 $dataProvider->pagination->pageSize = \Yii::$app->view->theme->productListPerPageSize;
 $dataProvider->query->with('shopProduct');
 $dataProvider->query->with('shopProduct.baseProductPrice');
-$dataProvider->query->with('image');
+$dataProvider->query->with(['image', 'images']); // товары загружаются здесь, раньше списка
 $dataProvider->query->joinWith('shopProduct');
 
 //\Yii::$app->shop->filterBaseContentElementQuery($dataProvider->query);

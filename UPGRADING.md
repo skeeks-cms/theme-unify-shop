@@ -8,6 +8,12 @@
 `$card->getVisitorData()`, отметки посетителя — `$card->getVisitorMarks()`.
 Экранируйте значения при выводе в HTML и не храните их в общем кеше.
 
+Страница сравнения загружает данные карточек разом. Если в проекте своя копия
+`modules/shop/compare/index.php`, она работает как прежде, но читает каждый товар
+отдельно. Чтобы ускорить её, загрузите товары с `images` и `relatedElementProperties`,
+получите `$cardData = ProductCardData::load($elements, \Yii::$app->shop)` и передайте
+его в `product-list-item`.
+
 # Обновление оформления заказа до 2.2.1.20
 
 Обновляйте тему вместе с `skeeks/cms-shop` версии 3.2.7.42 или новее.

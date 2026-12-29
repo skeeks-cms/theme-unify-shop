@@ -58,7 +58,9 @@ if ($treesData) {
     /**
      * @var \skeeks\cms\shop\models\ShopCmsContentElement[] $elements
      */
-    $elements = $qElements->all();
+    // Карточки и характеристики читают данные, загруженные разом на весь список.
+    $elements = $qElements->with(['images', 'relatedElementProperties'])->all();
+    $cardData = \skeeks\cms\shop\helpers\ProductCardData::load($elements, \Yii::$app->shop);
 }
 
 ?>
@@ -132,6 +134,7 @@ if ($treesData) {
                     <div class="sx-product-card-wrapper">
                         <?php echo $this->render('@app/views/products/product-list-item', [
                             'model' => $element,
+                            'cardData' => $cardData,
                         ]); ?>
                     </div>
                 <? endforeach; ?>

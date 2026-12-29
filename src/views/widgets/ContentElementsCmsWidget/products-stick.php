@@ -17,10 +17,9 @@ $query = $widget->dataProvider->query;
 }*/
 
 $widget->dataProvider->setTotalCount(1);
-$query->with(['image', 'images', 'shopProduct.baseProductPrice', 'shopProduct.shopProductPrices']);
+$query->with(['image', 'images', 'shopProduct']); // цены, единицы, главные товары и предложения загрузит ProductCardData
 $models = $widget->dataProvider->getModels();
-$cardData = class_exists(\skeeks\cms\shop\helpers\ProductCardData::class)
-    ? \skeeks\cms\shop\helpers\ProductCardData::load($models, \Yii::$app->shop) : null;
+$cardData = \skeeks\cms\shop\helpers\ProductCardData::load($models, \Yii::$app->shop);
 
 ?>
 <? if ($models) : ?>

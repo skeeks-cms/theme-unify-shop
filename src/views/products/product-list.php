@@ -15,9 +15,8 @@
 $total = $q->limit(-1)->offset(-1)->orderBy([])->count('*');
 $dataProvider->setTotalCount($total);*/
 $dataProvider->pagination->defaultPageSize = $this->theme->catalog_per_page;
-$dataProvider->query->with(['image', 'images', 'shopProduct.baseProductPrice', 'shopProduct.shopProductPrices']);
-$cardData = class_exists(\skeeks\cms\shop\helpers\ProductCardData::class)
-    ? \skeeks\cms\shop\helpers\ProductCardData::load($dataProvider->getModels(), \Yii::$app->shop) : null;
+$dataProvider->query->with(['image', 'images', 'shopProduct']); // цены, единицы, главные товары и предложения загрузит ProductCardData
+$cardData = \skeeks\cms\shop\helpers\ProductCardData::load($dataProvider->getModels(), \Yii::$app->shop);
 
 //Для ItemList в микроразметке раздела (modules/cms/tree/catalog): записываем только выведенные товары и только первый список страницы
 if (isset($this->params['sxCatalogLdItems']) && $this->params['sxCatalogLdItems'] === []) {
