@@ -34,10 +34,12 @@ $q = \skeeks\cms\shop\models\ShopBrand::find()
 
 $cloneQ = clone $q;
 
-$cloneQ->addSelect(['letter' => new \yii\db\Expression("SUBSTRING(name, 1, 1)")]);
+//Только буквы: остальные колонки бренда в группировке по букве MySQL 8 (ONLY_FULL_GROUP_BY) не принимает
+$cloneQ->select(['letter' => new \yii\db\Expression("SUBSTRING(name, 1, 1)")]);
 $cloneQ->groupBy(['letter']);
+$cloneQ->orderBy(['letter' => SORT_ASC]);
 
-$availableLetters = $cloneQ->asArray()->all();
+$availableLetters = $cloneQ->createCommand()->queryAll();
 $availableLetters = \yii\helpers\ArrayHelper::map($availableLetters, function ($row) {
     return \skeeks\cms\helpers\StringHelper::ucfirst($row['letter']);
 }, function ($row) {

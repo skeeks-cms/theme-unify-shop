@@ -340,13 +340,15 @@ if ($filters->country) {
 
 $cloneQ = clone $q;
 
-$cloneQ->addSelect(['letter' => new \yii\db\Expression("SUBSTRING(name, 1, 1)")]);
+//Только буквы: остальные колонки бренда в группировке по букве MySQL 8 (ONLY_FULL_GROUP_BY) не принимает
+$cloneQ->select(['letter' => new \yii\db\Expression("SUBSTRING(name, 1, 1)")]);
 $cloneQ->groupBy(['letter']);
+$cloneQ->orderBy(['letter' => SORT_ASC]);
 
 $cloneQCountry->groupBy(['products.country_alpha2']);
 $cloneQCountry->select(['products.country_alpha2']);
 
-$availableLetters = $cloneQ->asArray()->all();
+$availableLetters = $cloneQ->createCommand()->queryAll();
 $availableLetters = \yii\helpers\ArrayHelper::map($availableLetters, function ($row) {
     return \skeeks\cms\helpers\StringHelper::ucfirst($row['letter']);
 }, function ($row) {
@@ -355,7 +357,7 @@ $availableLetters = \yii\helpers\ArrayHelper::map($availableLetters, function ($
 
 if ($filters->letter) {
     $filtersNames[] = 'на букву «'.$filters->letter.'»';
-    $q->andWhere(new \yii\db\Expression("name LIKE '{$filters->letter}%'"));
+    $q->andWhere(['like', 'name', addcslashes((string)$filters->letter, '%_\\').'%', false]);
 }
 
 $totalOffers = $q->count();

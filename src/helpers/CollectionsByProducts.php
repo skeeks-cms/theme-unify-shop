@@ -11,6 +11,7 @@ namespace skeeks\cms\themes\unifyshop\helpers;
 use skeeks\cms\models\CmsContentElement;
 use skeeks\cms\shop\models\ShopCollection;
 use yii\db\ActiveQuery;
+use yii\db\Query;
 
 /**
  * Коллекции товаров каталога, бренда или сохранённого фильтра для режима «Коллекции».
@@ -31,20 +32,21 @@ class CollectionsByProducts
         $idsQuery = clone $productsQuery;
         $idsQuery->with = [];
 
-        //Первая колонка — id коллекции (для column()); realPrice нужен, если фильтр цены использует HAVING
-        $select = [
-            'collection_id' => "collections.id",
-            CmsContentElement::tableName().".id",
-        ];
-        if (is_array($productsQuery->select) && isset($productsQuery->select['realPrice'])) {
-            $select['realPrice'] = $productsQuery->select['realPrice'];
-        }
-
-        $idsQuery->select($select);
+        $idsQuery->select(['collection_id' => "collections.id"]);
         $idsQuery->innerJoinWith("shopProduct.collections as collections", false);
         $idsQuery->groupBy(['collections.id']);
         $idsQuery->orderBy([]);
         $idsQuery->limit(-1)->offset(-1);
+
+        if (is_array($productsQuery->select) && isset($productsQuery->select['realPrice'])) {
+            //Фильтр цены — HAVING по realPrice: цену проверяем у каждого товара, а не у одного случайного из коллекции
+            $idsQuery->addSelect([
+                'product_id' => CmsContentElement::tableName().".id",
+                'realPrice'  => $productsQuery->select['realPrice'],
+            ]);
+            $idsQuery->groupBy(['collections.id', CmsContentElement::tableName().".id"]);
+            $idsQuery = (new Query())->select(['collection_id'])->distinct()->from(['products' => $idsQuery]);
+        }
 
         $ids = $idsQuery->column();
 

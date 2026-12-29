@@ -119,6 +119,8 @@ $collectionProducts = $query->count();
         ->leftJoin(\skeeks\cms\models\CmsContentProperty::tableName().' ccp', 'ccp.id ='.skeeks\cms\models\CmsContentElementProperty::tableName().'.property_id')
         ->andWhere(['element_id' => $queryForProperties])
         ->groupBy(['property_id', 'value'])
+        ->select(['property_id', 'value', 'value_enum' => new \yii\db\Expression('MAX(value_enum)')])
+        ->orderBy(['property_id' => SORT_ASC, 'value' => SORT_ASC])
         ->all();
 
     /**
@@ -134,8 +136,9 @@ $collectionProducts = $query->count();
         ->joinWith("valueEnum as valueEnum")
         ->andWhere(['ccp.code' => 'ceramic_type_of_goods'])
         ->andWhere(['element_id' => $queryForProperties])
-        ->groupBy(['value_enum'])
-        ->orderBy(['valueEnum.priority' => SORT_ASC]);
+        ->select(['value_enum'])
+        ->groupBy(['value_enum', 'valueEnum.priority'])
+        ->orderBy(['valueEnum.priority' => SORT_ASC, 'value_enum' => SORT_ASC]);
 
     $firstProductQuery = clone $query;
     $firstProductQuery->limit(1);

@@ -27,15 +27,16 @@ $dataProvider->query->andWhere(['in', \skeeks\cms\shop\models\ShopCmsContentElem
 $qElements = clone $dataProvider->query;
 
 $dataProvider->query->joinWith('cmsTree as cmsTree');
-$dataProvider->query->addSelect([
-    \skeeks\cms\shop\models\ShopCmsContentElement::tableName().".*",
+//По разделам: только раздел, его название и число товаров
+$dataProvider->query->select([
+    \skeeks\cms\shop\models\ShopCmsContentElement::tableName().".tree_id",
     'total'     => new \yii\db\Expression("count(1)"),
     'tree_name' => 'cmsTree.name',
 ]);
-$dataProvider->query->groupBy(["tree_id"]);
-$dataProvider->query->orderBy(["total" => SORT_DESC]);
+$dataProvider->query->groupBy([\skeeks\cms\shop\models\ShopCmsContentElement::tableName().".tree_id", "cmsTree.name"]);
+$dataProvider->query->orderBy(["total" => SORT_DESC, \skeeks\cms\shop\models\ShopCmsContentElement::tableName().".tree_id" => SORT_ASC]);
 
-$treesData = $dataProvider->query->asArray()->all();
+$treesData = $dataProvider->query->createCommand()->queryAll();
 
 if ($treesData) {
     $selectedTree = $treesData[0];
