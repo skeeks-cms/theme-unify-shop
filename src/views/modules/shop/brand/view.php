@@ -469,7 +469,8 @@ CSS
 
                     <?php if ($description) : ?>
                         <div class="sx-description">
-                            <?= $description; ?>
+                            <?php /* Блоки с данными сайта в описании работают так же, как в тексте раздела. Прежнее ядро выводит текст как есть. */ ?>
+                            <?= method_exists(\Yii::$app->skeeks, 'trustedHtml') ? \Yii::$app->skeeks->trustedHtml($description) : $description; ?>
                         </div>
 
                     <?php endif; ?>

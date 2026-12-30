@@ -379,7 +379,8 @@ $description = $model->description_full;
     <section style="margin-bottom: 20px; margin-top: 20px;">
         <div class="container sx-container">
             <div class="sx-description-full">
-                <?= $description; ?>
+                <?php /* Блоки с данными сайта в описании работают так же, как в тексте раздела. Прежнее ядро выводит текст как есть. */ ?>
+                <?= method_exists(\Yii::$app->skeeks, 'trustedHtml') ? \Yii::$app->skeeks->trustedHtml($description) : $description; ?>
             </div>
         </div>
 
