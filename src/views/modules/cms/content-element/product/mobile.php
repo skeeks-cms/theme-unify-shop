@@ -54,7 +54,7 @@ JS
                 <div class="sx-product-additional-btns">
                     
 
-                    <div class="sx-compire-product"
+                    <?php \skeeks\cms\themes\unifyshop\helpers\CompareIcon::register($this); ?><div class="sx-compire-product"
                          data-added-icon-class="icon-equalizer sx-added"
                          data-not-added-icon-class="icon-equalizer"
                          data-is-added="<?= (int)$isCompireAdded ?>"
