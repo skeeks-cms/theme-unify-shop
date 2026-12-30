@@ -306,18 +306,9 @@ JS
             <div class="g-mt-10">
                 <div class="control-group group-submit g-mb-15">
                     <div class="buttons-row ">
-                        <? if (
-                            ($shopProduct->minProductPrice && $shopProduct->minProductPrice->price == 0) || (!$shopProduct->minProductPrice)
-                        ) : ?>
-                            <? if (\Yii::$app->skeeks->site->shopSite->is_show_button_no_price) : ?>
-                                <?= \yii\helpers\Html::tag('button', '<i class="icon-cart"></i> '.\Yii::t('skeeks/unify-shop', 'Add to cart'), [
-                                    'class'   => 'btn btn-block btn-xxl btn-primary js-to-cart to-cart-fly-btn g-font-size-18',
-                                    'type'    => 'button',
-                                    'onclick' => new \yii\web\JsExpression("sx.Shop.addProduct({$shopProduct->id}, $('.sx-quantity-input').val()); return false;"),
-                                ]); ?>
-                            <? else : ?>
-                                <a class="btn btn-block btn-xxl btn-primary g-font-size-18" href="#sx-order" data-toggle="modal">Оставить заявку</a>
-                            <? endif; ?>
+                        <?php /* Кнопку решает карточка магазина — то же правило, по которому корзина принимает товар. */ ?>
+                        <? if ((new \skeeks\cms\shop\helpers\ProductCard($model))->getAction() !== \skeeks\cms\shop\helpers\ProductCard::ACTION_CART) : ?>
+                            <a class="btn btn-block btn-xxl btn-primary g-font-size-18" href="#sx-order" data-toggle="modal">Оставить заявку</a>
                         <? else : ?>
                             <?= \yii\helpers\Html::tag('button', '<i class="icon-cart"></i> '.\Yii::t('skeeks/unify-shop', 'Add to cart'), [
                                 'class'   => 'btn btn-xxl btn-block btn-primary js-to-cart to-cart-fly-btn g-font-size-18',
@@ -597,16 +588,8 @@ JS
                 <div class="g-mt-10">
                     <div class="control-group group-submit g-mb-15">
                         <div class="buttons-row ">
-                            <? if ($offerShopProduct->minProductPrice && $offerShopProduct->minProductPrice->price == 0) : ?>
-                                <? if (\Yii::$app->skeeks->site->shopSite->is_show_button_no_price) : ?>
-                                    <?= \yii\helpers\Html::tag('button', '<i class="icon-cart"></i> '.\Yii::t('skeeks/unify-shop', 'Add to cart'), [
-                                        'class'   => 'btn btn-xxl btn-block btn-primary js-to-cart to-cart-fly-btn g-font-size-18',
-                                        'type'    => 'button',
-                                        'onclick' => new \yii\web\JsExpression("sx.Shop.addProduct({$offerShopProduct->id}, $('.sx-quantity-input').val()); return false;"),
-                                    ]); ?>
-                                <? else : ?>
-                                    <a class="btn btn-xxl btn-block btn-block btn-primary g-font-size-18" href="#sx-order" data-toggle="modal">Оставить заявку</a>
-                                <? endif; ?>
+                            <? if ((new \skeeks\cms\shop\helpers\ProductCard($shopOfferChooseHelper->offerCmsContentElement))->getAction() !== \skeeks\cms\shop\helpers\ProductCard::ACTION_CART) : ?>
+                                <a class="btn btn-xxl btn-block btn-block btn-primary g-font-size-18" href="#sx-order" data-toggle="modal">Оставить заявку</a>
                             <? else : ?>
                                 <?= \yii\helpers\Html::tag('button', '<i class="icon-cart"></i> '.\Yii::t('skeeks/unify-shop', 'Add to cart'), [
                                     'class'   => 'btn btn-xxl btn-block btn-primary js-to-cart to-cart-fly-btn g-font-size-18',
