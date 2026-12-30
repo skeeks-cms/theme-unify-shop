@@ -177,8 +177,11 @@
                 updateRightCartCheckoutButton(jRightCart, cart);
             };
 
+            var isOpenedByAdd = false;
+
             var openRightCart = function () {
                 var jRightCart = ensureRightCart();
+                isOpenedByAdd = !$("body").hasClass("sx-right-cart-opened");
                 var requestFrame = window.requestAnimationFrame || function (callback) {
                     return window.setTimeout(callback, 0);
                 };
@@ -188,13 +191,25 @@
 
                 requestFrame(function () {
                     requestFrame(function () {
-                        jRightCart.addClass("sx-open");
+                        // Отказ мог прийти раньше показа.
+                        if ($("body").hasClass("sx-right-cart-opened")) {
+                            jRightCart.addClass("sx-open");
+                        }
                     });
                 });
             };
 
+            /* Товар не добавлен: панель, открытая этим нажатием, закрывается и не заслоняет причину. Открытую раньше покупатель закроет сам. */
+            var closeRefusedCart = function () {
+                if (isOpenedByAdd) {
+                    $("#sx-cart-right").removeClass("sx-open");
+                    $("body").removeClass("sx-right-cart-opened");
+                }
+            };
+
             sx.Shop.on("beforeAddProduct", openRightCart);
             sx.Shop.on("beforeAddProducts", openRightCart);
+            sx.Shop.on("addRefused", closeRefusedCart);
             sx.Shop.on("change", updateRightCart);
 
             $("body").on("click", "#sx-cart-right .sx-close-mobile", function () {
