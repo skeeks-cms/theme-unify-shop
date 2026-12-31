@@ -465,8 +465,9 @@ $description = $model->description_full;
     \skeeks\cms\themes\unify\widgets\filters\assets\FiltersWidgetAsset::register($this);
     $pjax = \skeeks\cms\widgets\PjaxLazyLoad::begin();
 
+    //До догрузки фильтров покупатель видит тот же набор, что и после неё
     $dataProvider = new \yii\data\ActiveDataProvider([
-        'query' => $query,
+        'query' => $pjax->isPjax ? $query : $shownQuery,
     ]);
 
     ?>
