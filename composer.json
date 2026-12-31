@@ -17,7 +17,7 @@
 	],
 	"require": {
 		"skeeks/cms-theme-unify-v2": "^2.0 || dev-master",
-		"skeeks/cms-shop": "^3.2.7.64 || dev-master"
+		"skeeks/cms-shop": "^3.2.7.65 || dev-master"
 	},
     "autoload": {
         "psr-4": {

@@ -76,18 +76,7 @@ CSS;
     {
         parent::__construct($model, $view);
 
-        $brandProductsTreeIdsQuery = ShopCmsContentElement::find()
-            ->cmsSite()
-            ->active()
-            ->innerJoinWith("shopProduct as shopProduct")
-            ->andWhere(["shopProduct.brand_id" => $this->model->id])
-            ->select([ShopCmsContentElement::tableName().".tree_id"])
-            ->groupBy([ShopCmsContentElement::tableName().".tree_id"]);
-
-        $this->cmsTrees = CmsTree::find()
-            ->cmsSite()
-            ->andWhere(['id' => $brandProductsTreeIdsQuery])
-            ->all();
+        $this->cmsTrees = $this->model->catalogTrees;
         foreach ($this->cmsTrees as $cmsTree) {
             if ($cmsTree->shop_has_collections) {
                 $this->hasCollections = true;

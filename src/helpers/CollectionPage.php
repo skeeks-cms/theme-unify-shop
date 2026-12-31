@@ -10,7 +10,6 @@ namespace skeeks\cms\themes\unifyshop\helpers;
 use skeeks\cms\shop\helpers\CatalogProducts;
 use skeeks\cms\shop\helpers\ListSummary;
 use skeeks\cms\shop\models\ShopCmsContentElement;
-use skeeks\cms\shop\queryFilter\AvailabilityFiltersHandler;
 use yii\db\ActiveRecord;
 use yii\web\View;
 
@@ -38,29 +37,13 @@ class CollectionPage extends RecordPage
     {
         parent::__construct($model, $view);
 
-        $this->query = ShopCmsContentElement::find()
-            ->active()
-            ->joinWith([
-                'shopProduct' => function ($q) {
-                    $q->alias('sp')
-                        ->joinWith(['collections collections'], false);
-                },
-            ], false)
-            ->andWhere([
-                'collections.id' => $this->model->id //Товары
-            ]);
-
         //Товары этого сайта; других сайтов — только если это разрешено виду содержимого
-        CatalogProducts::ofCollection($this->query);
+        $this->query = CatalogProducts::ofCollectionPage((int)$this->model->id);
 
         $this->count = (int)$this->query->count();
 
         //Что из этого магазин показывает покупателю: те же отборы, что у списка
-        $this->shownQuery = clone $this->query;
-        $this->shownQuery->joinWith('shopProduct as shopProduct', false);
-        \Yii::$app->shop->filterBaseContentElementQuery($this->shownQuery);
-        (new AvailabilityFiltersHandler())->applyToQuery($this->shownQuery);
-        $this->shownQuery->groupBy([ShopCmsContentElement::tableName().'.id']);
+        $this->shownQuery = CatalogProducts::shownOfCollection($this->query);
     }
 
     /** Number of the shown products and the lowest price; null — there is nothing to tell. */
