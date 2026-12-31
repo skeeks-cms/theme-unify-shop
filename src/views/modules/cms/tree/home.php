@@ -51,7 +51,7 @@
         <div class="container sx-container">
             <div class="row">
                 <div class="col-12">
-                    <?= $model->description_short; ?>
+                    <?= \skeeks\cms\themes\unifyshop\helpers\SiteText::html($model->description_short); ?>
                 </div>
             </div>
         </div>
@@ -315,7 +315,7 @@ if ($totalCollections) :
                     <h1><?php echo $model->seo_h1; ?></h1>
                 <?php endif; ?>
 
-                <?= $model->description_full; ?>
+                <?= \skeeks\cms\themes\unifyshop\helpers\SiteText::html($model->description_full); ?>
 
             </div>
         </div>

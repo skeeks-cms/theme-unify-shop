@@ -19,7 +19,12 @@ $query = $widget->dataProvider->query;
 $widget->dataProvider->setTotalCount(1);
 $query->with(['image', 'images', 'shopProduct']); // цены, единицы, главные товары и предложения загрузит ProductCardData
 $models = $widget->dataProvider->getModels();
-$cardData = \skeeks\cms\shop\helpers\ProductCardData::load($models, \Yii::$app->shop);
+// Своя карточка из шаблона сайта; null — её нет, и карточку выводит тема.
+$cards = \skeeks\cms\shop\helpers\ProductListCards::of($models, dirname(__DIR__, 2).'/products/product-list-item.php');
+$cardData = $cards === null ? \skeeks\cms\shop\helpers\ProductCardData::load($models, \Yii::$app->shop) : null;
+if ($cards !== null) {
+    \skeeks\cms\themes\unifyshop\helpers\OwnCards::register($this);
+}
 
 ?>
 <? if ($models) : ?>
@@ -34,11 +39,11 @@ $cardData = \skeeks\cms\shop\helpers\ProductCardData::load($models, \Yii::$app->
         <? echo \yii\widgets\ListView::widget([
             'dataProvider' => $widget->dataProvider,
             'viewParams'   => ['cardData' => $cardData],
-            'itemView'     => '@app/views/products/product-list-item',
+            'itemView'     => $cards === null ? '@app/views/products/product-list-item' : function ($model) use ($cards) { return $cards[$model->id]; },
             'emptyText'    => '',
             'itemOptions'  => \yii\helpers\ArrayHelper::merge([
                 'tag'   => 'div',
-                'class' => 'sx-product-card-wrapper',
+                'class' => 'sx-product-card-wrapper'.($cards === null ? '' : ' '.\skeeks\cms\themes\unifyshop\helpers\OwnCards::CSS_CLASS),
             ], (array)@$itemOptions),
             'options'      => [
                 'class' => 'js-carousel sx-stick sx-products-stick',

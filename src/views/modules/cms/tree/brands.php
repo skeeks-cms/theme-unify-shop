@@ -403,7 +403,7 @@ $dataProvider->setTotalCount($totalOffers);
 
         <?php if ($model->description_short) : ?>
             <div class="sx-content sx-description-short">
-                <?= $model->description_short; ?>
+                <?= \skeeks\cms\themes\unifyshop\helpers\SiteText::html($model->description_short); ?>
             </div>
         <?php endif; ?>
 
@@ -542,7 +542,7 @@ $dataProvider->setTotalCount($totalOffers);
 
         <?php if ($model->description_full) : ?>
             <div class="sx-content sx-description-full" style="margin-top: 20px;">
-                <?= $model->description_full; ?>
+                <?= \skeeks\cms\themes\unifyshop\helpers\SiteText::html($model->description_full); ?>
             </div>
         <?php endif; ?>
 

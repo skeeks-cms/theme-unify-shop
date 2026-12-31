@@ -50,7 +50,7 @@ CSS
         <?php if($model->description_full) : ?>
         <div class="sx-section">
         <div class="sx-container container">
-            <div class="sx-description"><?php echo $model->description_full; ?></div>
+            <div class="sx-description"><?php echo \skeeks\cms\themes\unifyshop\helpers\SiteText::html($model->description_full); ?></div>
         </div>
         </div>
         <?php endif; ?>

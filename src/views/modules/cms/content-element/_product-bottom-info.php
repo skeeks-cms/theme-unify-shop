@@ -176,7 +176,7 @@ CSS
                                     </div>
                                     <?php if ($description) : ?>
                                         <div class="sx-collection-desription" style="margin-top: 20px;">
-                                            <?php echo $description; ?>
+                                            <?php echo \skeeks\cms\themes\unifyshop\helpers\SiteText::html($description); ?>
                                         </div>
                                     <?php endif; ?>
 

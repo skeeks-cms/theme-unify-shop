@@ -143,7 +143,7 @@ CSS
 
                 <?php if (@$description_short) : ?>
                     <div class="sx-content sx-description-short">
-                        <?= @$description_short; ?>
+                        <?= \skeeks\cms\themes\unifyshop\helpers\SiteText::html($description_short); ?>
                     </div>
                 <?php endif; ?>
 
@@ -292,7 +292,7 @@ JS
 
                     <?php if (@$description) : ?>
                         <div class="sx-content sx-description-full" style="margin-top: 20px;">
-                            <?= @$description; ?>
+                            <?= \skeeks\cms\themes\unifyshop\helpers\SiteText::html($description); ?>
                         </div>
                     <?php endif; ?>
                     

@@ -16,7 +16,13 @@ $total = $q->limit(-1)->offset(-1)->orderBy([])->count('*');
 $dataProvider->setTotalCount($total);*/
 $dataProvider->pagination->defaultPageSize = $this->theme->catalog_per_page;
 $dataProvider->query->with(['image', 'images', 'shopProduct']); // цены, единицы, главные товары и предложения загрузит ProductCardData
-$cardData = \skeeks\cms\shop\helpers\ProductCardData::load($dataProvider->getModels(), \Yii::$app->shop);
+// Своя карточка из шаблона сайта; null — её нет, и карточку выводит тема.
+$cards = \skeeks\cms\shop\helpers\ProductListCards::of($dataProvider->getModels(), __DIR__.'/product-list-item.php');
+$cardData = $cards === null ? \skeeks\cms\shop\helpers\ProductCardData::load($dataProvider->getModels(), \Yii::$app->shop) : null;
+
+if ($cards !== null) {
+    \skeeks\cms\themes\unifyshop\helpers\OwnCards::register($this);
+}
 
 //Для ItemList в микроразметке раздела (modules/cms/tree/catalog): записываем только выведенные товары и только первый список страницы
 if (isset($this->params['sxCatalogLdItems']) && $this->params['sxCatalogLdItems'] === []) {
@@ -31,7 +37,7 @@ if (isset($this->params['sxCatalogLdItems']) && $this->params['sxCatalogLdItems'
 <? echo \yii\widgets\ListView::widget([
     'dataProvider' => $dataProvider,
     'viewParams'   => ['cardData' => $cardData],
-    'itemView'     => '@app/views/products/product-list-item',
+    'itemView'     => $cards === null ? '@app/views/products/product-list-item' : function ($model) use ($cards) { return $cards[$model->id]; },
     'emptyText'    => '',
     'options'      => [
         'class' => '',
@@ -39,7 +45,7 @@ if (isset($this->params['sxCatalogLdItems']) && $this->params['sxCatalogLdItems'
     ],
     'itemOptions'  => \yii\helpers\ArrayHelper::merge([
         'tag'   => 'div',
-        'class' => \Yii::$app->view->theme->prooductListItemCssClasses . ' sx-product-card-wrapper',
+        'class' => \Yii::$app->view->theme->prooductListItemCssClasses . ' sx-product-card-wrapper' . ($cards === null ? '' : ' '.\skeeks\cms\themes\unifyshop\helpers\OwnCards::CSS_CLASS),
     ], (array)@$itemOptions),
     'pager'        => \yii\helpers\ArrayHelper::merge([
         'container' => '.sx-product-list',
