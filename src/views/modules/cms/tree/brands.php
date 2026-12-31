@@ -380,6 +380,13 @@ $dataProvider = new \yii\data\ActiveDataProvider([
 
 //$total = $q->select($select)->limit(-1)->offset(-1)->orderBy([])->count('*');
 $dataProvider->setTotalCount($totalOffers);
+
+// Своя карточка из шаблона сайта; null — её нет, и карточку выводит тема.
+$brandCard = dirname(__DIR__, 3).'/brands/brand-item.php';
+$cards = \skeeks\cms\shop\helpers\ListCards::has('brand', $brandCard) ? \skeeks\cms\shop\helpers\ListCards::of('brand', $dataProvider->getModels(), $brandCard) : null;
+if ($cards !== null) {
+    \skeeks\cms\themes\unifyshop\helpers\OwnCards::register($this);
+}
 ?>
 <section class="sx-brands-page">
     <div class="container sx-container">
@@ -517,14 +524,18 @@ $dataProvider->setTotalCount($totalOffers);
 
         <? echo \yii\widgets\ListView::widget([
             'dataProvider' => $dataProvider,
-            'itemView'     => '@app/views/brands/brand-item',
+            'itemView'     => $cards === null ? '@app/views/brands/brand-item' : function ($model) use ($cards) { return $cards[$model->id]; },
             'emptyText'    => '<div class="sx-empty-list"><div class="h1">Брендов нет</div></div>',
             'options'      => [
                 'class' => '',
                 'tag'   => 'div',
             ],
-            'itemOptions'  => [
+            // Колонку штатной карточки ставит она сама.
+            'itemOptions'  => $cards === null ? [
                 'tag' => false,
+            ] : [
+                'tag'   => 'div',
+                'class' => 'sx-brand-item-wrapper col-lg-2 col-md-3 col-6 '.\skeeks\cms\themes\unifyshop\helpers\OwnCards::CSS_CLASS,
             ],
             'pager'        => [
                 'container' => '.sx-brand-list',

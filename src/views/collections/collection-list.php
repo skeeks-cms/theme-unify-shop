@@ -7,8 +7,22 @@
  */
 /* @var $this   yii\web\View */
 /* @var $dataProvider \yii\data\ActiveDataProvider */
-// Загружаем связи карточек одним набором запросов для текущей страницы.
-$dataProvider->query->with(['image', 'images', 'shopCollectionStickers', 'brand.country']);
+// Своя карточка из шаблона сайта; null — её нет, и карточку выводит тема.
+$cards = null;
+$cardWith = ['image', 'images', 'shopCollectionStickers', 'brand.country'];
+if (\skeeks\cms\shop\helpers\ListCards::has('collection', __DIR__.'/collection-list-item.php')) {
+    $cards = \skeeks\cms\shop\helpers\ListCards::of('collection', $dataProvider->getModels(), __DIR__.'/collection-list-item.php');
+    if ($cards === null && $dataProvider->getModels()) {
+        $collectionModels = $dataProvider->getModels();
+        $dataProvider->query->findWith($cardWith, $collectionModels);
+    }
+} else {
+    // Загружаем связи карточек одним набором запросов для текущей страницы.
+    $dataProvider->query->with($cardWith);
+}
+if ($cards !== null) {
+    \skeeks\cms\themes\unifyshop\helpers\OwnCards::register($this);
+}
 if (!@$itemClasses) {
     $itemClasses = 'col-sm-6 col-lg-4';
 }
@@ -35,7 +49,7 @@ CSS
 <!--<meta itemprop="offerCount" content="<?php /*echo $total; */?>">-->
 <? echo \yii\widgets\ListView::widget([
     'dataProvider' => $dataProvider,
-    'itemView'     => '@app/views/collections/collection-list-item',
+    'itemView'     => $cards === null ? '@app/views/collections/collection-list-item' : function ($model) use ($cards) { return $cards[$model->id]; },
     'emptyText'    => '',
     'options'      => [
         'class' => '',
@@ -44,7 +58,7 @@ CSS
     
     'itemOptions'  => \yii\helpers\ArrayHelper::merge([
         'tag'   => 'div',
-        'class' => \Yii::$app->view->theme->prooductListItemCssClasses . ' item sx-collection-list-item-wrapper',
+        'class' => \Yii::$app->view->theme->prooductListItemCssClasses . ' item sx-collection-list-item-wrapper'.($cards === null ? '' : ' '.\skeeks\cms\themes\unifyshop\helpers\OwnCards::CSS_CLASS),
     ], (array)@$itemOptions),
     
     /*'itemOptions'  => [

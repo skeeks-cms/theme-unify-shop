@@ -30,7 +30,19 @@ CSS
 );
 ?>
 
-<?php if ($this->beginCache('_main-sub_catalog_v3_'.\Yii::$app->cms->currentTree->id, [
+<?php
+// Своя карточка раздела — до готового HTML темы: о шаблонах он не знает и их стили потерял бы. null — её нет.
+$sections = \skeeks\cms\shop\helpers\ListCards::has('section', __FILE__) ? \skeeks\cms\themes\unifyshop\helpers\SectionList::current() : [];
+$cards = \skeeks\cms\shop\helpers\ListCards::of('section', $sections, __FILE__);
+?>
+<?php if ($cards !== null) : ?>
+    <?php \skeeks\cms\themes\unifyshop\helpers\OwnCards::register($this); ?>
+    <section class="sx-sub-catalog" id="sx-sub-catalog">
+        <div class="container sx-container">
+            <?= \skeeks\cms\themes\unifyshop\helpers\OwnCards::row($cards, 'col-lg-3 col-md-6 col-6'); ?>
+        </div>
+    </section>
+<?php elseif ($this->beginCache('_main-sub_catalog_v3_'.\Yii::$app->cms->currentTree->id, [
     'duration'   => 0,
     'dependency' => new \yii\caching\TagDependency([
         'tags' => [

@@ -6,9 +6,13 @@
  * @date 25.05.2015
  */
 /* @var $this   yii\web\View */
-/* @var $dataProvider \yii\data\ActiveDataProvider */
-// Загружаем связи карточек одним набором запросов для текущей страницы.
-$dataProvider->query->with(['image', 'images', 'shopCollectionStickers', 'brand.country']);
+/* @var $dataProvider \yii\data\BaseDataProvider */
+/* @var $cards string[]|null номер коллекции => HTML своей карточки. Выбирает её тот, кто выводит список: он может лежать в кеше, а своя карточка — нет */
+$cards = $cards ?? null;
+if ($cards === null) {
+    // Загружаем связи карточек одним набором запросов для текущей страницы.
+    $dataProvider->query->with(['image', 'images', 'shopCollectionStickers', 'brand.country']);
+}
 if (!@$itemClasses) {
     $itemClasses = 'col-sm-6 col-lg-4';
 }
@@ -24,7 +28,7 @@ $this->render('@app/views/collections/_collection-list-css');
 <!--<meta itemprop="offerCount" content="<?php /*echo $total; */?>">-->
 <? echo \yii\widgets\ListView::widget([
     'dataProvider' => $dataProvider,
-    'itemView'     => '@app/views/collections/collection-list-item',
+    'itemView'     => $cards === null ? '@app/views/collections/collection-list-item' : function ($model) use ($cards) { return $cards[$model->id]; },
     'emptyText'    => '',
     'options'      => [
         'class' => '',
@@ -36,7 +40,7 @@ $this->render('@app/views/collections/_collection-list-css');
     ],*/
     'itemOptions'  => \yii\helpers\ArrayHelper::merge([
         'tag'   => 'div',
-        'class' => \Yii::$app->view->theme->prooductListItemCssClasses . ' item sx-collection-list-item-wrapper',
+        'class' => \Yii::$app->view->theme->prooductListItemCssClasses . ' item sx-collection-list-item-wrapper'.($cards === null ? '' : ' '.\skeeks\cms\themes\unifyshop\helpers\OwnCards::CSS_CLASS),
     ], (array)@$itemOptions),
     'pager'        => [
         'container' => '.sx-product-list',

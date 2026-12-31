@@ -97,6 +97,18 @@ if (\Yii::$app->mobileDetect->isMobile) {
 
 
 <?php
+// Своя карточка коллекции — до готового HTML темы: о шаблонах он не знает и их стили потерял бы. null — её нет.
+$ownCollections = \skeeks\cms\themes\unifyshop\helpers\HomeCollections::cards();
+if ($ownCollections !== null) : ?>
+    <?php \skeeks\cms\themes\unifyshop\helpers\OwnCards::register($this); ?>
+    <?php foreach ($ownCollections as $number => $list) : ?>
+    <div id="sx-home-collection-<?= $number; ?>">
+        <div class="container sx-container sx-popular-product" style="margin: 40px auto;">
+            <?= $this->render("@app/views/collections/collection-list-no-page", ['label' => $list['label'], 'dataProvider' => $list['dataProvider'], 'cards' => $list['cards']]); ?>
+        </div>
+    </div>
+    <?php endforeach; ?>
+<?php else :
 // Кеш коллекций использует тот же тег сайта, что и гребёнка брендов.
 \skeeks\cms\themes\unify\assets\VanillaLazyLoadAsset::register($this);
 \skeeks\cms\themes\unifyshop\assets\components\ShopUnifyProductCardAsset::register($this);
@@ -193,7 +205,7 @@ if ($totalCollections) :
 <?php endif; ?>
 
 
-<?php $this->endCache(); endif; ?>
+<?php $this->endCache(); endif; endif; ?>
 
 <?php $shopContents = \Yii::$app->shop->shopContents; ?>
 <? if ($shopContents) : ?>

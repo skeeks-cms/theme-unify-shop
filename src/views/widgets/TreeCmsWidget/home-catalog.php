@@ -46,9 +46,20 @@ CSS
 );
 
 ?>
-<? if ($models = $widget->activeQuery->all()) : ?>
+<?
+$models = $widget->activeQuery->all();
+// Своя карточка раздела из шаблона сайта; null — её нет, и плитку выводит тема.
+$cards = \skeeks\cms\shop\helpers\ListCards::of('section', $models, __DIR__.'/_one-home-catalog.php');
+if ($cards !== null) {
+    \skeeks\cms\themes\unifyshop\helpers\OwnCards::register($this);
+}
+?>
+<? if ($models) : ?>
     <div class="sx-section sx-home-section sx-home-subcatalog">
         <div class="container sx-container">
+<? if ($cards !== null) : ?>
+                <?= \skeeks\cms\themes\unifyshop\helpers\OwnCards::row($cards, 'col-sm-4 col-6'); ?>
+<? else : ?>
             <div class="row align-items-stretch">
                 <? foreach ($models as $model) : ?>
                     <?= $this->render("_one-home-catalog", [
@@ -57,6 +68,7 @@ CSS
                     ]); ?>
                 <? endforeach; ?>
             </div>
+<? endif; ?>
         </div>
     </div>
 <? endif; ?>

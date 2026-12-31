@@ -20,7 +20,7 @@ $widget->dataProvider->setTotalCount(1);
 $query->with(['image', 'images', 'shopProduct']); // цены, единицы, главные товары и предложения загрузит ProductCardData
 $models = $widget->dataProvider->getModels();
 // Своя карточка из шаблона сайта; null — её нет, и карточку выводит тема.
-$cards = \skeeks\cms\shop\helpers\ProductListCards::of($models, dirname(__DIR__, 2).'/products/product-list-item.php');
+$cards = \skeeks\cms\shop\helpers\ListCards::of('product', $models, dirname(__DIR__, 2).'/products/product-list-item.php');
 $cardData = $cards === null ? \skeeks\cms\shop\helpers\ProductCardData::load($models, \Yii::$app->shop) : null;
 if ($cards !== null) {
     \skeeks\cms\themes\unifyshop\helpers\OwnCards::register($this);

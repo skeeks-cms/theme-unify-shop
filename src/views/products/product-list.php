@@ -17,7 +17,7 @@ $dataProvider->setTotalCount($total);*/
 $dataProvider->pagination->defaultPageSize = $this->theme->catalog_per_page;
 $dataProvider->query->with(['image', 'images', 'shopProduct']); // цены, единицы, главные товары и предложения загрузит ProductCardData
 // Своя карточка из шаблона сайта; null — её нет, и карточку выводит тема.
-$cards = \skeeks\cms\shop\helpers\ProductListCards::of($dataProvider->getModels(), __DIR__.'/product-list-item.php');
+$cards = \skeeks\cms\shop\helpers\ListCards::of('product', $dataProvider->getModels(), __DIR__.'/product-list-item.php');
 $cardData = $cards === null ? \skeeks\cms\shop\helpers\ProductCardData::load($dataProvider->getModels(), \Yii::$app->shop) : null;
 
 if ($cards !== null) {

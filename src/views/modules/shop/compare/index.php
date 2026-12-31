@@ -61,6 +61,11 @@ if ($treesData) {
     // Карточки и характеристики читают данные, загруженные разом на весь список.
     $elements = $qElements->with(['images', 'relatedElementProperties'])->all();
     $cardData = \skeeks\cms\shop\helpers\ProductCardData::load($elements, \Yii::$app->shop);
+    // Своя карточка из шаблона сайта; null — её нет, и карточку выводит тема.
+    $cards = \skeeks\cms\shop\helpers\ListCards::of('product', $elements, dirname(__DIR__, 3).'/products/product-list-item.php');
+    if ($cards !== null) {
+        \skeeks\cms\themes\unifyshop\helpers\OwnCards::register($this);
+    }
 }
 
 ?>
@@ -126,11 +131,17 @@ if ($treesData) {
 
         </div>
 
-        <div class="sx-compare-manager">
+        <div class="sx-compare-manager<?= $cards === null ? '' : ' sx-compare-own'; ?>">
 
+<?php if ($cards !== null) : ?>
+            <?= $this->render('_bar', ['elements' => $elements, 'cardData' => $cardData]); ?>
+<?php endif; ?>
             <div class="sx-elements sx-product-list">
                 <div class="sx-elements-inner">
                 <? foreach ($elements as $element) : ?>
+<?php if ($cards !== null) : ?>
+                    <div class="sx-product-card-wrapper <?= \skeeks\cms\themes\unifyshop\helpers\OwnCards::CSS_CLASS; ?>"><?= $cards[$element->id]; ?></div>
+<?php continue; endif; ?>
                     <div class="sx-product-card-wrapper">
                         <?php echo $this->render('@app/views/products/product-list-item', [
                             'model' => $element,
@@ -190,6 +201,8 @@ if ($treesData) {
 $js = \yii\helpers\Json::encode([
     'backend_clear' => \yii\helpers\Url::to(['/shop/compare/clear'])
 ]);
+// Своя карточка бывает высокой и закрыла бы экран: вместо неё закрепляется узкая полоса из _bar.php.
+$isCardFixed = $cards === null ? '' : 'false && ';
 
 $this->registerJs(<<<JS
 sx.classes.CompareManager = sx.classes.Component.extend({
@@ -309,7 +322,7 @@ sx.classes.CompareManager = sx.classes.Component.extend({
         var jElements = $(".sx-elements");
         
         var topPosition = jCompareManager.offset().top;
-        if ($(window).scrollTop() > topPosition) {
+        if ({$isCardFixed}$(window).scrollTop() > topPosition) {
             jCompareManager.addClass("sx-fixed");
             setTimeout(function() {
                 jProps.css("padding-top", jElements.height() + 50);
