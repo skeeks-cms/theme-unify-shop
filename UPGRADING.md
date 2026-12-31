@@ -1,15 +1,23 @@
-# Своя карточка товара из шаблона сайта, 2.2.1.39
+# Своя карточка из шаблона сайта, 2.2.1.39
 
 Тему обновляют вместе с `skeeks/cms-shop` 3.2.7.63, Composer поставит его сам. Пока карточка
 не назначена в «Блоках сайта», HTML списков прежний.
 
 `products/product-list` и `ContentElementsCmsWidget/products-stick` сначала спрашивают
-`\skeeks\cms\shop\helpers\ProductListCards::of($models, $cardFile)`: ответ — номер товара => HTML
-или `null`, и тогда карточку выводит тема. Второй параметр — файл штатной карточки темы: если
+`\skeeks\cms\shop\helpers\ListCards::of('product', $models, $cardFile)`: ответ — номер товара => HTML
+или `null`, и тогда карточку выводит тема. Последний параметр — файл штатной карточки темы: если
 проект заменил `products/product-list-item` своим файлом, работает файл проекта.
 
 Свой список или слайдер проекта с карточкой темы продолжает работать как прежде. Чтобы и в нём
 действовала назначенная карточка, повторите те же две строки из `products-stick.php`.
+
+То же у страницы всех брендов (`brand`), `collections/collection-list` (`collection`), страниц
+`_sub-catalog` и `_main-catalog`, плиток главной (`section`) и сравнения. Если ваш файл держит список
+в `beginCache()`, спросите `ListCards::has()` до него: готовый HTML о шаблонах не знает.
+`collections/collection-list-no-page` получает готовые карточки параметром `cards`.
+
+В сравнении со своей карточкой закрепляется полоса из `modules/shop/compare/_bar.php`, а не сами
+карточки. Без назначения страница прежняя.
 
 Тексты разделов, выведенные через `\skeeks\cms\themes\unifyshop\helpers\SiteText::html()`,
 показывают живые блоки. В своей копии `catalogs/left-col.php` добавьте вызов сами.
