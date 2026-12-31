@@ -35,6 +35,11 @@
 </div>
 <?php
 $this->registerCss(<<<CSS
+/* Карточки — вровень с характеристиками и полосой: штатные сдвинуты на 7 пикселей. */
+.sx-compare-own .sx-elements {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
 .sx-compare-bar {
     position: fixed;
     top: 0;

@@ -65,6 +65,7 @@ if ($treesData) {
     $cards = \skeeks\cms\shop\helpers\ListCards::of('product', $elements, dirname(__DIR__, 3).'/products/product-list-item.php');
     if ($cards !== null) {
         \skeeks\cms\themes\unifyshop\helpers\OwnCards::register($this);
+        \skeeks\assets\unify\base\UnifyIconSimpleLineAsset::register($this); // значок «Добавить товар» приходил со штатной карточкой
     }
 }
 
