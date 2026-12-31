@@ -17,8 +17,6 @@ $singlPage = \skeeks\cms\themes\unifyshop\cmsWidgets\product\ShopProductSinglPag
 $singlPage->addCss();
 $singlPage::end();
 
-$firstProduct = null;
-
 $product = null;
 $this->registerCss(<<<CSS
 
@@ -62,53 +60,16 @@ if (!$model->meta_title) {
 
 $properties = [];
 
-$mainTree = '';
 ?>
 
 
 <?
-/**
- * @var \skeeks\cms\shop\models\ShopCmsContentElement[] $collectionProducts
- */
-$query = \skeeks\cms\shop\models\ShopCmsContentElement::find()
-    ->active()
-    ->joinWith([
-    'shopProduct' => function ($q) {
-            $q->alias('sp')
-              ->joinWith(['collections collections'], false);
-        }
-    ], false)
-    //->joinWith("cmsContentElementPropertyValues.element as cmsElement")
-    //->innerJoinWith("shopProduct as sp", false)
-    /*->innerJoinWith("shopProduct.collections as collections", false)*/
-    /*->joinWith([
-        'shopProduct sp' => function($qtmp) {
-            $qtmp->joinWith(['collections collections'], false);
-        }
-    ], false)*/
-    ->andWhere([
-        'collections.id' => $model->id //Товары
-    ]);
+$page = new \skeeks\cms\themes\unifyshop\helpers\CollectionPage($model, $this);
+$collectionProducts = $page->count;
+$summary = $page->summary();
 
-//\Yii::$app->shop->filterBaseContentElementQuery($query);
-//\Yii::$app->shop->filterByQuantityQuery($query);
-
-//Товары этого сайта; других сайтов — только если это разрешено виду содержимого
-\skeeks\cms\shop\helpers\CatalogProducts::ofCollection($query);
-
-$queryForProperties = clone $query;
+$queryForProperties = clone $page->query;
 $queryForProperties->select([\skeeks\cms\shop\models\ShopCmsContentElement::tableName().'.id']);
-
-$collectionProducts = $query->count();
-
-//Что из этого магазин показывает покупателю: те же отборы, что у списка ниже
-$shownQuery = clone $query;
-$shownQuery->joinWith('shopProduct as shopProduct', false);
-\Yii::$app->shop->filterBaseContentElementQuery($shownQuery);
-(new \skeeks\cms\shop\queryFilter\AvailabilityFiltersHandler())->applyToQuery($shownQuery);
-$shownQuery->groupBy([\skeeks\cms\shop\models\ShopCmsContentElement::tableName().'.id']);
-//Список догружается отдельным запросом, и сводка над ним там не выводится
-$summary = $collectionProducts && !\Yii::$app->request->isPjax ? new \skeeks\cms\shop\helpers\ListSummary($shownQuery) : null;
 
 ?>
 
@@ -151,20 +112,7 @@ $summary = $collectionProducts && !\Yii::$app->request->isPjax ? new \skeeks\cms
         ->groupBy(['value_enum', 'valueEnum.priority'])
         ->orderBy(['valueEnum.priority' => SORT_ASC, 'value_enum' => SORT_ASC]);
 
-    $firstProductQuery = clone $query;
-    $firstProductQuery->limit(1);
-
-    $firstProduct = $firstProductQuery->one();
-
-    /**
-     * @var $firstProduct \skeeks\cms\shop\models\ShopCmsContentElement
-     */
-    if ($firstProduct && $firstProduct->cmsTree) {
-        \Yii::$app->breadcrumbs->setPartsByTree($firstProduct->cmsTree);
-        \Yii::$app->breadcrumbs->append($model->name);
-
-        $mainTree = $firstProduct->cmsTree->name;
-    }
+    $page->path();
     ?>
 <? endif; ?>
     <section class="sx-product-card-wrapper g-mt-0 g-pb-0 to-cart-fly-wrapper">
@@ -460,147 +408,10 @@ $description = $model->description_full;
 <? endif; ?>
 
 
-<?php if ($collectionProducts) : ?>
-    <?php
-    \skeeks\cms\themes\unify\widgets\filters\assets\FiltersWidgetAsset::register($this);
-    $pjax = \skeeks\cms\widgets\PjaxLazyLoad::begin();
-
-    //До догрузки фильтров покупатель видит тот же набор, что и после неё
-    $dataProvider = new \yii\data\ActiveDataProvider([
-        'query' => $pjax->isPjax ? $query : $shownQuery,
-    ]);
-
-    ?>
-    <?php if ($pjax->isPjax) :
-        ?>
-        <div class="products-section" id="products-section">
-            <div class="sx-container container">
-                <?
-
-
-                $filtersWidget = new \skeeks\cms\themes\unifyshop\filters\StandartShopFiltersWidget([
-                    'activeFormConfig' => [
-                        'action'  => $model->url,
-                        'options' => [
-                            'data' => [
-                                'pjax' => 1,
-                            ],
-                        ],
-                    ],
-                ]);
-
-
-                $baseQuery = clone $dataProvider->query;
-                //Товары без цены, если магазин их не показывает
-                \Yii::$app->shop->filterByPriceContentElementQuery($dataProvider->query);
-
-                $eavFiltersHandler = null;
-                $shopDataFiltersHandler = null;
-                /*$shopDataFiltersHandler = new \skeeks\cms\shop\queryFilter\ShopDataFiltersHandler([
-                    'baseQuery' => $baseQuery,
-                ]);*/
-
-                $eavFiltersHandler = new \skeeks\cms\shop\queryFilter\ShopEavQueryFilterHandler([
-                    'baseQuery' => $baseQuery,
-                ]);
-
-                $eavFiltersHandler->openedPropertyIds = \Yii::$app->skeeks->site->shopSite->open_filter_property_ids;
-                $eavFiltersHandler->viewFile = '@app/views/filters/eav-filters';
-                $rpQuery = $eavFiltersHandler->getRPQuery();
-
-                if ($show_filter_property_ids = \Yii::$app->skeeks->site->shopSite->show_filter_property_ids) {
-                    $rpQuery->andWhere([\skeeks\cms\models\CmsContentProperty::tableName().'.id' => $show_filter_property_ids]);
-                }
-                /*$treeIds = [$model->id];
-                $rpQuery->andWhere([
-                    'or',
-                    ['map.cms_tree_id' => $treeIds],
-                    ['map.cms_tree_id' => null],
-                ]);*/
-                //print_r($rpQuery->createCommand()->rawSql);die;
-                $eavFiltersHandler->initRPByQuery($rpQuery);
-                $priceFiltersHandler = new \skeeks\cms\shop\queryFilter\PriceFiltersHandler([
-                    'baseQuery' => $baseQuery,
-                    'viewFile'  => '@app/views/filters/price-filter',
-                ]);
-
-                /*$filtersWidget
-                    ->registerHandler($priceFiltersHandler, "price");*/
-
-                /*$filtersWidget
-                    ->registerHandler($shopDataFiltersHandler, 'data');*/
-
-                $filtersWidget
-                    ->registerHandler($eavFiltersHandler, 'eav');
-
-                $filtersWidget->getEavHandler()->viewFile = \Yii::$app->mobileDetect->isMobile ? '@app/views/filters/eav-filters' : '@app/views/filters/eav-filters-inline';
-
-                \yii\helpers\ArrayHelper::remove($_GET, "code");
-                $filtersWidget->loadFromRequest();
-
-                $filtersWidget->applyToQuery($dataProvider->query);
-
-                \Yii::$app->shop->filterByTypeContentElementQuery($dataProvider->query);
-
-                $dataProvider->query->addSelect([
-                    \skeeks\cms\shop\models\ShopCmsContentElement::tableName() . ".*"
-                ])
-
-                ?>
-                <?php
-                if (!\Yii::$app->mobileDetect->isMobile) {
-                    $filtersWidget->getSortHandler()->viewFile = '@app/views/filters/sort-filter-inline';
-                    $filtersWidget->getAvailabilityHandler()->viewFile = '@app/views/filters/availability-filter-inline';
-                }
-
-                echo $filtersWidget->run();
-                ?>
-
-
-                <?php echo $this->render("@app/views/products/product-list", [
-                    'dataProvider' => $dataProvider,
-                ]); ?>
-            </div>
-        </div>
-
-    <?php else : ?>
-        <div class="products-section" id="products-section">
-            <div class="sx-container container">
-
-                <!--Загрузка фильтров...-->
-
-                <?php echo $this->render("@app/views/products/product-list", [
-                    'dataProvider' => $dataProvider,
-                ]); ?>
-            </div>
-        </div>
-
-    <?php endif; ?>
-    <? $pjax::end(); ?>
-<?php endif; ?>
+<?= $page->catalog(); ?>
 
 <?php
 
-$title = [];
-
-$title[] = 'Коллекция';
-$title[] = $infoModel->name;
-
-if ($infoModel->brand) {
-    $title[] = $infoModel->brand->name;
-}
-
-if ($mainTree) {
-    $title[] = " / ".$mainTree;
-}
-
-$title[] = "в магазине ".\Yii::$app->cms->cmsSite->name;
-
-$this->title = $infoModel->meta_title ?: implode(' ', $title);
-
-$this->registerMetaTag([
-    'property' => 'og:title',
-    'content'  => $this->title,
-], 'og:title');
+$page->title();
 
 ?>
