@@ -121,7 +121,7 @@ $q = clone $dataProvider->query;
 $select = [
     \skeeks\cms\models\CmsContentElement::tableName().".id",
 ];
-if (isset($q->select['realPrice'])) {
+if ($q->having && isset($q->select['realPrice'])) {
     $select['realPrice'] = $q->select['realPrice'];
 }
 $totalOffers = $q->select($select)->limit(-1)->offset(-1)->orderBy([])->count('*');

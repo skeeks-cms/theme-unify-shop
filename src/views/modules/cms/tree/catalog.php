@@ -149,7 +149,8 @@ $realPrice = '';
 $select = [
         \skeeks\cms\models\CmsContentElement::tableName().".id"
 ];
-if (isset($q->select['realPrice'])) {
+//Цена нужна подсчёту, только если по ней отбирают: у товаров с вариантами она дорогая
+if ($q->having && isset($q->select['realPrice'])) {
     $realPrice = $q->select['realPrice'];
     $select['realPrice'] = $realPrice;
 }
