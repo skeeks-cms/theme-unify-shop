@@ -55,7 +55,7 @@ class HomeCollections
         foreach (['show_counter', 'created_at'] as $order) {
             $result[$order] = array_map('intval', (new Query())->select('c.id')->from(['c' => ShopCollection::tableName()])->andWhere(['is not', 'c.cms_image_id', null])
                 ->andWhere(['exists', (new Query())->select('l.shop_collection_id')->from(['l' => '{{%shop_product2collection}}'])->andWhere('l.shop_collection_id = c.id')])
-                ->orderBy(['c.'.$order => SORT_DESC, 'c.id' => SORT_DESC])->limit(4)->column(\Yii::$app->db));
+                ->orderBy(['c.'.$order => SORT_DESC])->addOrderBy(['c.id' => SORT_DESC])->limit(4)->column(\Yii::$app->db));
         }
 
         return $result;

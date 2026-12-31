@@ -12,6 +12,9 @@
 - `modules/cms/tree/brands.php`: какие бренды показать и сколько у них товаров, отвечает
   `\skeeks\cms\shop\helpers\CatalogProducts::counts()->brands()` — номер бренда => число.
   Карточка `brands/brand-item.php` по-прежнему берёт его из `$model->raw_row['total_products']`.
+- `modules/shop/collection/view.php`: чьи товары показать —
+  `\skeeks\cms\shop\helpers\CatalogProducts::ofCollection($query);`. Без неё видны товары других сайтов
+  установки, а их карточки отвечают 404.
 - «Всего товаров» и «Цена товара от» коллекции считает `\skeeks\cms\shop\helpers\ListSummary`.
 
 # Своя карточка из шаблона сайта, 2.2.1.39

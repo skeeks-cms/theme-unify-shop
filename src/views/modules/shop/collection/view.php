@@ -71,7 +71,6 @@ $mainTree = '';
  * @var \skeeks\cms\shop\models\ShopCmsContentElement[] $collectionProducts
  */
 $query = \skeeks\cms\shop\models\ShopCmsContentElement::find()
-    //->cmsSite()
     ->active()
     ->joinWith([
     'shopProduct' => function ($q) {
@@ -93,6 +92,9 @@ $query = \skeeks\cms\shop\models\ShopCmsContentElement::find()
 
 //\Yii::$app->shop->filterBaseContentElementQuery($query);
 //\Yii::$app->shop->filterByQuantityQuery($query);
+
+//Товары этого сайта; других сайтов — только если это разрешено виду содержимого
+\skeeks\cms\shop\helpers\CatalogProducts::ofCollection($query);
 
 $queryForProperties = clone $query;
 $queryForProperties->select([\skeeks\cms\shop\models\ShopCmsContentElement::tableName().'.id']);
