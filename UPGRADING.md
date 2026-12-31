@@ -4,7 +4,7 @@
 заменяют шаблоны темы, продолжают работать как прежде и сами не исправятся. Что перенести в свою копию:
 
 - `modules/cms/tree/catalog.php`, `modules/shop/brand/view.php`, `modules/cmsSearch/result/index.php`,
-  `modules/shop/collection/view.php`: до копии запроса для фильтров —
+  `modules/shop/collection/view.php`: сразу после копии запроса для фильтров —
   `\Yii::$app->shop->filterByPriceContentElementQuery($dataProvider->query);`. Без неё товары без цены видны,
   даже если магазин их не показывает. В `catalog.php` ещё и проверка, что обработчик фильтра есть.
 - `modules/cms/tree/catalogs/left-col.php` и `no-col.php`: число в заголовке — `$dataProvider->totalCount`,

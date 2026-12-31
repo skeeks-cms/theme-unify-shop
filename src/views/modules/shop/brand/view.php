@@ -59,8 +59,6 @@ $dataProvider->query->with('images');
 $dataProvider->query->innerJoinWith('shopProduct as shopProduct');
 $dataProvider->query->andWhere(["shopProduct.brand_id" => $model->id]);
 $dataProvider->query->groupBy(\skeeks\cms\shop\models\ShopCmsContentElement::tableName().".id");
-//Товары без цены, если магазин их не показывает: до копии запроса для фильтров и до подсчёта
-\Yii::$app->shop->filterByPriceContentElementQuery($dataProvider->query);
 
 $filtersWidget = new \skeeks\cms\themes\unifyshop\filters\StandartShopFiltersWidget([
     'activeFormConfig' => [
@@ -68,6 +66,8 @@ $filtersWidget = new \skeeks\cms\themes\unifyshop\filters\StandartShopFiltersWid
     ],
 ]);
 $baseQuery = clone $dataProvider->query;
+//Товары без цены, если магазин их не показывает: список и все его подсчёты. Варианты фильтров собираются без этого, как и без наличия: так вдвое дешевле
+\Yii::$app->shop->filterByPriceContentElementQuery($dataProvider->query);
 
 $priceFiltersHandler = null;
 $eavFiltersHandler = null;

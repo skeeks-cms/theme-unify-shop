@@ -490,9 +490,9 @@ $description = $model->description_full;
                 ]);
 
 
+                $baseQuery = clone $dataProvider->query;
                 //Товары без цены, если магазин их не показывает
                 \Yii::$app->shop->filterByPriceContentElementQuery($dataProvider->query);
-                $baseQuery = clone $dataProvider->query;
 
                 $eavFiltersHandler = null;
                 $shopDataFiltersHandler = null;
