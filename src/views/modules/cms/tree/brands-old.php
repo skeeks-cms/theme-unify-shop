@@ -36,6 +36,8 @@ $q->innerJoin(['cmsContentElementPropertyValues' => \skeeks\cms\models\CmsConten
         \skeeks\cms\models\CmsContentElement::tableName().".id" => new \yii\db\Expression('cmsContentElementPropertyValues.value_element_id')
     ]
 );
+//Только товары, которые этот сайт сейчас показывает
+$q->andWhere(['cmsContentElementPropertyValues.element_id' => \skeeks\cms\shop\helpers\CatalogProducts::query()->select([\skeeks\cms\shop\models\ShopCmsContentElement::tableName().'.id'])]);
 $q->groupBy(\skeeks\cms\models\CmsContentElement::tableName().".id");
 
 
@@ -416,6 +418,7 @@ $dataProvider = new \yii\data\ActiveDataProvider([
     'sort'      => [
         'defaultOrder' => [
             'priority' => SORT_ASC,
+            'id'       => SORT_ASC,
         ]
     ],
     'pagination' => [

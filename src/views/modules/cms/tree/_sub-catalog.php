@@ -59,7 +59,7 @@ $cards = \skeeks\cms\shop\helpers\ListCards::of('section', $sections, __FILE__);
         ->andWhere([\skeeks\cms\models\CmsTree::tableName().".id" => \Yii::$app->cms->currentTree->id])
         ->orderBy(['level' => SORT_ASC])->limit(1)->one();
     ?>
-    <? if ($catalogTree && $catalogTree->activeChildren) : ?>
+    <? if ($catalogTree && \skeeks\cms\themes\unifyshop\helpers\SectionList::children($catalogTree)) : ?>
         <section class="sx-sub-catalog" id="sx-sub-catalog">
             <div class="container sx-container">
                 <div class="row">

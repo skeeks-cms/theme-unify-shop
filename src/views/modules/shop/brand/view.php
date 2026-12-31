@@ -59,6 +59,8 @@ $dataProvider->query->with('images');
 $dataProvider->query->innerJoinWith('shopProduct as shopProduct');
 $dataProvider->query->andWhere(["shopProduct.brand_id" => $model->id]);
 $dataProvider->query->groupBy(\skeeks\cms\shop\models\ShopCmsContentElement::tableName().".id");
+//Товары без цены, если магазин их не показывает: до копии запроса для фильтров и до подсчёта
+\Yii::$app->shop->filterByPriceContentElementQuery($dataProvider->query);
 
 $filtersWidget = new \skeeks\cms\themes\unifyshop\filters\StandartShopFiltersWidget([
     'activeFormConfig' => [
@@ -297,9 +299,17 @@ CSS
                                                 $sf->cms_tree_id = $cmsTree->id;
                                                 $sf->shop_brand_id = $model->id;
 
-                                                if (!$sf->save()) {
-                                                    print_r($sf->errors);
-                                                    die;
+                                                //Без одной ссылки страница полезнее, чем оборванная
+                                                try {
+                                                    $isSaved = $sf->save();
+                                                    $sfError = $isSaved ? '' : \yii\helpers\Json::encode($sf->errors);
+                                                } catch (\yii\db\Exception $e) {
+                                                    $isSaved = false;
+                                                    $sfError = $e->getMessage();
+                                                }
+                                                if (!$isSaved) {
+                                                    \Yii::error("Фильтр «бренд {$model->id} + раздел {$cmsTree->id}» не сохранён: ".$sfError, 'skeeks/shop/brand');
+                                                    continue;
                                                 }
                                             }
                                             echo $this->render("@app/views/modules/cms/tree/catalogs/_category", [

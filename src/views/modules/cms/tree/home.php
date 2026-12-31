@@ -143,7 +143,7 @@ $collectionsQuery = \skeeks\cms\shop\models\ShopCollection::find()
     ->joinWith("shopProducts as shopProducts", false)
     ->andWhere(['is not', 'cms_image_id', null])
     ->andHaving(['>', 'totalProducts', 0])
-    ->orderBy(['created_at' => SORT_DESC])
+    ->orderBy(['created_at' => SORT_DESC, \skeeks\cms\shop\models\ShopCollection::tableName() . '.id' => SORT_DESC])
     ->groupBy([\skeeks\cms\shop\models\ShopCollection::tableName() . '.id'])
     ->limit(4);
 // Оба блока имеют одинаковый фильтр: считаем полный набор один раз.
@@ -163,7 +163,7 @@ if ($totalCollections) :
             ->andWhere(['is not', 'cms_image_id', null])
             ->andHaving(['>', 'totalProducts', 0])
             /*->orderBy(['priority' => SORT_DESC])*/
-            ->orderBy(['show_counter' => SORT_DESC])
+            ->orderBy(['show_counter' => SORT_DESC, \skeeks\cms\shop\models\ShopCollection::tableName() . '.id' => SORT_DESC])
             ->groupBy([\skeeks\cms\shop\models\ShopCollection::tableName() . '.id'])
             ->limit(4);
         ?>
@@ -185,7 +185,7 @@ if ($totalCollections) :
     <div id="sx-home-collection-1">
         <?
         $collectionsQueryNew = clone $collectionsQuery;
-        $collectionsQueryNew->orderBy(['created_at' => SORT_DESC]);
+        $collectionsQueryNew->orderBy(['created_at' => SORT_DESC, \skeeks\cms\shop\models\ShopCollection::tableName() . '.id' => SORT_DESC]);
         ?>
             <div class="container sx-container sx-popular-product" style="margin: 40px auto;">
         <?php echo $this->render("@app/views/collections/collection-list-no-page", [

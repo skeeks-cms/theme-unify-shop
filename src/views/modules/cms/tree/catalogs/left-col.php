@@ -13,11 +13,11 @@
  * @var \skeeks\cms\themes\unifyshop\filters\StandartShopFiltersWidget $filtersWidget
  * @var array                                                          $agregateCategoryData
  */
-$totalOffers = (int)\yii\helpers\ArrayHelper::getValue($agregateCategoryData, 'offerCount', 0);
+//Столько же, сколько карточек в списке: offerCount считает варианты по отдельности и хранится сутки
+$totalOffers = (int)$dataProvider->totalCount;
 $catalogSettings = \skeeks\cms\themes\unifyshop\cmsWidgets\catalog\ShopCatalogPage::beginWidget("catalog");
 $catalogSettings::end();
 
-$totalOffers = (int)\yii\helpers\ArrayHelper::getValue($agregateCategoryData, 'offerCount', 0);
 $priceFilter = $filtersWidget->getPriceHandler();
 $eavFilter = $filtersWidget->getEavHandler();
 $shopFilter = $filtersWidget->getShopDataHandler();
@@ -147,7 +147,7 @@ if ($model->shop_has_collections) {
                 <?php else : ?>
                     <?
                     $savedFilters = [];
-                    if (!$model->activeChildren && !\Yii::$app->mobileDetect->isMobile) {
+                    if (!\skeeks\cms\themes\unifyshop\helpers\SectionList::children($model) && !\Yii::$app->mobileDetect->isMobile) {
                         /**
                          * @var $sf \skeeks\cms\models\CmsSavedFilter
                          */

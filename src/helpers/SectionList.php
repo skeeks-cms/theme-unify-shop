@@ -21,7 +21,7 @@ class SectionList
     {
         $tree = \Yii::$app->cms->currentTree;
         $ids = \Yii::$app->cache->getOrSet(['own-sections-v1', $tree->id], function () use ($tree) {
-            return $tree->getActiveChildren()->select([CmsTree::tableName().'.id'])->column();
+            return self::query($tree)->select([CmsTree::tableName().'.id'])->column();
         }, 0, new TagDependency([
             'tags' => [
                 (new CmsTree())->getTableCacheTagCmsSite(),
@@ -35,5 +35,26 @@ class SectionList
 
             return $record;
         }, $ids);
+    }
+
+    /**
+     * Active subsections for the standard tiles. The result also becomes the activeChildren relation, so other templates of the page do not read it again.
+     *
+     * @param CmsTree $tree
+     * @return CmsTree[]
+     */
+    public static function children($tree): array
+    {
+        if (!$tree->isRelationPopulated('activeChildren')) {
+            $tree->populateRelation('activeChildren', self::query($tree)->all());
+        }
+
+        return $tree->activeChildren;
+    }
+
+    /** The number of the record is the last key: subsections with an equal priority keep their places. */
+    private static function query($tree)
+    {
+        return $tree->getActiveChildren()->addOrderBy([CmsTree::tableName().'.id' => SORT_ASC]);
     }
 }

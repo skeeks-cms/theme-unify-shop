@@ -44,7 +44,7 @@ $cards = \skeeks\cms\shop\helpers\ListCards::of('section', $sections, __FILE__);
         ->andWhere([\skeeks\cms\models\CmsTree::tableName().".id" => \Yii::$app->cms->currentTree->id])
         ->orderBy(['level' => SORT_ASC])->limit(1)->one();
     ?>
-    <? if ($catalogTree && $catalogTree->activeChildren) : ?>
+    <? if ($catalogTree && \skeeks\cms\themes\unifyshop\helpers\SectionList::children($catalogTree)) : ?>
         <section class="sx-main-catalog" id="sx-main-catalog" style="padding-top: 40px;">
             <div class="container sx-container">
                 <div class="row no-gutters">
@@ -71,7 +71,7 @@ $cards = \skeeks\cms\shop\helpers\ListCards::of('section', $sections, __FILE__);
                                     </div>
                                 </div>
                             </div>
-                            <?php if ($tree->activeChildren) : ?>
+                            <?php if (\skeeks\cms\themes\unifyshop\helpers\SectionList::children($tree)) : ?>
                                 <?
                                 $counter = 0;
                                 foreach ($tree->activeChildren as $subTree) : ?>

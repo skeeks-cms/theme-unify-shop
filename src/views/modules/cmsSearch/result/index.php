@@ -28,6 +28,8 @@ if (!$hasUnifiedSearch) {
     \Yii::$app->shop->filterByTypeContentElementQuery($query);
     \Yii::$app->cmsSearch->buildElementsQuery($query);
 }
+//Товары без цены, если магазин их не показывает
+\Yii::$app->shop->filterByPriceContentElementQuery($query);
 $dataProvider = new \yii\data\ActiveDataProvider(['query' => $query]);
 $dataProvider->pagination->pageSize = \Yii::$app->view->theme->productListPerPageSize;
 $dataProvider->query->with(['shopProduct', 'shopProduct.baseProductPrice', 'image']);

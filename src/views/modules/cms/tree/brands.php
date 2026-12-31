@@ -13,12 +13,13 @@
  *
  */
 
+//Бренды, чьи товары этот сайт сейчас показывает, и сколько их: те же числа, что у карточки бренда из блока
+$brandProducts = \skeeks\cms\shop\helpers\CatalogProducts::counts()->brands();
+
 $q = \skeeks\cms\shop\models\ShopBrand::find()
     ->with("logo")
-    ->innerJoinWith('products as products', false)
-    ->addSelect(\skeeks\cms\shop\models\ShopBrand::tableName().".*")
     ->andWhere([\skeeks\cms\shop\models\ShopBrand::tableName().".is_active" => 1])
-    ->groupBy(\skeeks\cms\shop\models\ShopBrand::tableName().".id")
+    ->andWhere([\skeeks\cms\shop\models\ShopBrand::tableName().".id" => array_keys($brandProducts)])
     ->orderBy([\skeeks\cms\shop\models\ShopBrand::tableName().".name" => SORT_ASC]);
 
 $this->registerCss(<<<CSS
@@ -321,9 +322,9 @@ if ($filters->q) {
 }
 
 
+//Страны самих брендов: их и пишет карточка
 $cloneQCountry = clone $q;
-$cloneQCountry->groupBy(['products.country_alpha2']);
-$cloneQCountry->select(['products.country_alpha2']);
+$cloneQCountry->orderBy([])->select([\skeeks\cms\shop\models\ShopBrand::tableName().'.country_alpha2']);
 
 $countries = [];
 /**
@@ -331,7 +332,7 @@ $countries = [];
  */
 $country_content_id = null;
 if ($filters->country) {
-    $q->andWhere(['products.country_alpha2' => $filters->country]);
+    $q->andWhere([\skeeks\cms\shop\models\ShopBrand::tableName().'.country_alpha2' => $filters->country]);
 
     $filtersCountry = \skeeks\cms\models\CmsCountry::find()->alpha2($filters->country)->one();
     $filtersNames[] = 'страна «'.$filtersCountry->name.'»';
@@ -344,9 +345,6 @@ $cloneQ = clone $q;
 $cloneQ->select(['letter' => new \yii\db\Expression("SUBSTRING(name, 1, 1)")]);
 $cloneQ->groupBy(['letter']);
 $cloneQ->orderBy(['letter' => SORT_ASC]);
-
-$cloneQCountry->groupBy(['products.country_alpha2']);
-$cloneQCountry->select(['products.country_alpha2']);
 
 $availableLetters = $cloneQ->createCommand()->queryAll();
 $availableLetters = \yii\helpers\ArrayHelper::map($availableLetters, function ($row) {
@@ -361,7 +359,6 @@ if ($filters->letter) {
 }
 
 $totalOffers = $q->count();
-$q->addSelect(['total_products' => new \yii\db\Expression("count(*)")]);
 
 
 //print_r($q->createCommand()->rawSql);die;
@@ -371,6 +368,7 @@ $dataProvider = new \yii\data\ActiveDataProvider([
     'sort'       => [
         'defaultOrder' => [
             'priority' => SORT_ASC,
+            'id'       => SORT_ASC,
         ],
     ],
     'pagination' => [
@@ -380,6 +378,10 @@ $dataProvider = new \yii\data\ActiveDataProvider([
 
 //$total = $q->select($select)->limit(-1)->offset(-1)->orderBy([])->count('*');
 $dataProvider->setTotalCount($totalOffers);
+// Карточка, и штатная, и проекта, берёт число отсюда.
+foreach ($dataProvider->getModels() as $brand) {
+    $brand->raw_row['total_products'] = $brandProducts[$brand->id];
+}
 
 // Своя карточка из шаблона сайта; null — её нет, и карточку выводит тема.
 $brandCard = dirname(__DIR__, 3).'/brands/brand-item.php';

@@ -99,6 +99,15 @@ $queryForProperties->select([\skeeks\cms\shop\models\ShopCmsContentElement::tabl
 
 $collectionProducts = $query->count();
 
+//Что из этого магазин показывает покупателю: те же отборы, что у списка ниже
+$shownQuery = clone $query;
+$shownQuery->joinWith('shopProduct as shopProduct', false);
+\Yii::$app->shop->filterBaseContentElementQuery($shownQuery);
+(new \skeeks\cms\shop\queryFilter\AvailabilityFiltersHandler())->applyToQuery($shownQuery);
+$shownQuery->groupBy([\skeeks\cms\shop\models\ShopCmsContentElement::tableName().'.id']);
+//Список догружается отдельным запросом, и сводка над ним там не выводится
+$summary = $collectionProducts && !\Yii::$app->request->isPjax ? new \skeeks\cms\shop\helpers\ListSummary($shownQuery) : null;
+
 ?>
 
 <?php if ($collectionProducts) : ?>
@@ -271,24 +280,24 @@ CSS
 
                                     <?php endif; ?>
 
-                                    <?php if ($collectionProducts) : ?>
+                                    <?php if ($summary && $summary->count) : ?>
                                         <li>
                                             <span class="sx-properties--name">
                                             Всего товаров
                                             </span>
                                             <span class="sx-properties--value">
-                                            <?= \Yii::$app->formatter->asInteger($collectionProducts); ?> шт.
+                                            <?= \Yii::$app->formatter->asInteger($summary->count); ?> шт.
                                             </span>
                                         </li>
                                     <?php endif; ?>
 
-                                    <?php if ($firstProduct && $firstProduct->shopProduct && $firstProduct->shopProduct->minProductPrice) : ?>
+                                    <?php if ($summary && $summary->lowestPrice) : ?>
                                         <li>
                                             <span class="sx-properties--name">
                                             Цена товара от
                                             </span>
                                             <span class="sx-properties--value">
-                                                <?= $firstProduct->shopProduct->minProductPrice->money; ?>
+                                                <?= $summary->lowestPrice; ?>
                                             </span>
                                         </li>
                                     <?php endif; ?>
@@ -478,6 +487,8 @@ $description = $model->description_full;
                 ]);
 
 
+                //Товары без цены, если магазин их не показывает
+                \Yii::$app->shop->filterByPriceContentElementQuery($dataProvider->query);
                 $baseQuery = clone $dataProvider->query;
 
                 $eavFiltersHandler = null;

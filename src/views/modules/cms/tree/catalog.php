@@ -29,6 +29,8 @@ $dataProvider->query->with('images');
 $dataProvider->query->innerJoinWith('shopProduct');
 $dataProvider->query->groupBy(\skeeks\cms\shop\models\ShopCmsContentElement::tableName().".id");
 
+//Товары без цены, если магазин их не показывает: до копии запроса для фильтров и до всех подсчётов
+\Yii::$app->shop->filterByPriceContentElementQuery($dataProvider->query);
 /*print_r($dataProvider->query);die;*/
 //\Yii::$app->shop->filterByMainPidContentElementQuery($dataProvider->query);
 
@@ -40,6 +42,7 @@ $filtersWidget = new \skeeks\cms\themes\unifyshop\filters\StandartShopFiltersWid
 ]);
 $baseQuery = clone $dataProvider->query;
 
+$priceFiltersHandler = null;
 $eavFiltersHandler = null;
 $shopDataFiltersHandler = null;
 if (\Yii::$app->view->theme->is_allow_filters) {
@@ -127,9 +130,13 @@ if ($eavFiltersHandler || $shopDataFiltersHandler) {
 <!--Тут кэш и построение микроразметки-->
 <?php
 
-$filtersData = $eavFiltersHandler->getApplied();
-$filtersData = \yii\helpers\ArrayHelper::merge($filtersData, $shopDataFiltersHandler->getApplied());
-$filtersData = \yii\helpers\ArrayHelper::merge($filtersData, $priceFiltersHandler->getApplied());
+//Фильтры в теме могут быть выключены, тогда обработчиков нет
+$filtersData = [];
+foreach ([$eavFiltersHandler, $shopDataFiltersHandler, $priceFiltersHandler] as $handler) {
+    if ($handler) {
+        $filtersData = \yii\helpers\ArrayHelper::merge($filtersData, $handler->getApplied());
+    }
+}
 
 
 $data = \skeeks\cms\shop\components\ShopComponent::getAgregateCategoryData($dataProvider->query, @$savedFilter ? $savedFilter : $model, $filtersData, $filtersWidget->getAvailabilityHandler()->value);

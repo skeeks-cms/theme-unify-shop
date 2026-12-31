@@ -13,7 +13,8 @@
  * @var \skeeks\cms\themes\unifyshop\cmsWidgets\catalog\ShopCatalogNoColPage $catalogSettings
  * @var array                                                                $agregateCategoryData
  */
-$totalOffers = (int)\yii\helpers\ArrayHelper::getValue($agregateCategoryData, 'offerCount', 0);
+//Столько же, сколько карточек в списке: offerCount считает варианты по отдельности и хранится сутки
+$totalOffers = (int)$dataProvider->totalCount;
 $catalogSettings = \skeeks\cms\themes\unifyshop\cmsWidgets\catalog\ShopCatalogNoColPage::beginWidget("catalog-no-col");
 $catalogSettings::end();
 
