@@ -6,6 +6,15 @@
  * @date 27.08.2015
  */
 return [
+    //Крошки, заголовок, разметка и каталог страниц бренда и коллекции: одни и те же у штатной страницы и у своей, по шаблону сайта (cms-shop, helpers\OwnPages)
+    'params'     => [
+        'siteBlocks' => [
+            'shopPages' => [
+                'brand'      => \skeeks\cms\themes\unifyshop\helpers\BrandPage::class,
+                'collection' => \skeeks\cms\themes\unifyshop\helpers\CollectionPage::class,
+            ],
+        ],
+    ],
     'components' => [
         'i18n' => [
             'translations' => [

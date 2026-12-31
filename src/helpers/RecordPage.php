@@ -7,6 +7,7 @@
 
 namespace skeeks\cms\themes\unifyshop\helpers;
 
+use yii\base\Widget;
 use yii\db\ActiveRecord;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
@@ -56,8 +57,18 @@ abstract class RecordPage
     /** Finished HTML of the catalog. In the request for the filters it answers itself and ends the request, as any Pjax does. */
     public function catalog(): string
     {
-        return $this->view->render($this->catalogView(), ['page' => $this]);
+        if (!$this->isOwn) {
+            return $this->view->render($this->catalogView(), ['page' => $this]);
+        }
+        if (\Yii::$app->request->isPjax) {
+            Widget::$counter += 1000; //The page itself is not built in this request: ids of its widgets must not come again
+        }
+
+        return $this->ownCatalog($this->view->render($this->catalogView(), ['page' => $this]));
     }
+
+    /** On an own page there is no view of the theme around the catalog: its styles and its container are given here. */
+    abstract protected function ownCatalog(string $html): string;
 
     /** Parameters of the container the filters come to. */
     public function pjax(): array

@@ -141,6 +141,17 @@ class CollectionPage extends RecordPage
         return '@app/views/modules/shop/collection/_catalog';
     }
 
+    protected function ownCatalog(string $html): string
+    {
+        $this->view->registerCss(<<<CSS
+.products-section { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+.products-section .sx-filters-block-header, .products-section .sx-js-pagination { display: none; }
+CSS
+            , [], 'sx-own-catalog');
+
+        return $html;
+    }
+
     protected function total(): int
     {
         if ($this->_total === null) {

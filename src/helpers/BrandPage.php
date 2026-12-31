@@ -222,6 +222,13 @@ CSS;
         return '@app/views/modules/shop/brand/_catalog';
     }
 
+    protected function ownCatalog(string $html): string
+    {
+        $this->view->registerCss($this->listsCss."\n".$this->catalogCss, [], 'sx-own-catalog');
+
+        return '<div class="container sx-container">'.$html.'</div>';
+    }
+
     protected function total(): int
     {
         return $this->totalOffers;
