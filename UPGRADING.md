@@ -1,3 +1,19 @@
+# Одинаковые товары и числа в каталоге, 2.2.1.40
+
+Тему обновляют вместе с `skeeks/cms-shop` 3.2.7.64, Composer поставит его сам. Файлы проекта, которые
+заменяют шаблоны темы, продолжают работать как прежде и сами не исправятся. Что перенести в свою копию:
+
+- `modules/cms/tree/catalog.php`, `modules/shop/brand/view.php`, `modules/cmsSearch/result/index.php`,
+  `modules/shop/collection/view.php`: до копии запроса для фильтров —
+  `\Yii::$app->shop->filterByPriceContentElementQuery($dataProvider->query);`. Без неё товары без цены видны,
+  даже если магазин их не показывает. В `catalog.php` ещё и проверка, что обработчик фильтра есть.
+- `modules/cms/tree/catalogs/left-col.php` и `no-col.php`: число в заголовке — `$dataProvider->totalCount`,
+  а не `offerCount` из `$agregateCategoryData`. Смысл `offerCount` прежний: простые товары и варианты.
+- `modules/cms/tree/brands.php`: какие бренды показать и сколько у них товаров, отвечает
+  `\skeeks\cms\shop\helpers\CatalogProducts::counts()->brands()` — номер бренда => число.
+  Карточка `brands/brand-item.php` по-прежнему берёт его из `$model->raw_row['total_products']`.
+- «Всего товаров» и «Цена товара от» коллекции считает `\skeeks\cms\shop\helpers\ListSummary`.
+
 # Своя карточка из шаблона сайта, 2.2.1.39
 
 Тему обновляют вместе с `skeeks/cms-shop` 3.2.7.63, Composer поставит его сам. Пока карточка
