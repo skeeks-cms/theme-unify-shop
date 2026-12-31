@@ -22,6 +22,8 @@ abstract class RecordPage
 {
     /** Marks an own page: the id is the same in the first show and in the request for the filters, whatever widgets stand above. */
     const OWN_PJAX = 'sx-own-catalog';
+    /** Widgets of an own page are counted from here: numbered(). */
+    const OWN_IDS = 3000;
 
     /** @var ActiveRecord */
     public $model;
@@ -34,6 +36,37 @@ abstract class RecordPage
     {
         $this->model = $model;
         $this->view = $view;
+    }
+
+    /**
+     * The page for an own template.
+     *
+     * @return static
+     */
+    public static function own(ActiveRecord $model, View $view)
+    {
+        $page = self::numbered(self::OWN_IDS, static function () use ($model, $view) {
+            return new static($model, $view);
+        });
+        $page->isOwn = true;
+
+        return $page;
+    }
+
+    /**
+     * Ids of widgets go one after another through the whole page, and the scripts of the list find each other by them: the pager that came with the filters replaces the
+     * one of the first show only if its id is the same. On an own page any number of widgets may stand above the catalog, and the request for the filters shows none of
+     * them. So the catalog counts its widgets from its own number.
+     */
+    private static function numbered(int $from, callable $show)
+    {
+        $was = Widget::$counter;
+        Widget::$counter = $from;
+        try {
+            return $show();
+        } finally {
+            Widget::$counter = $was;
+        }
     }
 
     /** Breadcrumbs alone: they do not need the theme, so a preview of the API may ask for them. */
@@ -60,11 +93,13 @@ abstract class RecordPage
         if (!$this->isOwn) {
             return $this->view->render($this->catalogView(), ['page' => $this]);
         }
-        if (\Yii::$app->request->isPjax) {
-            Widget::$counter += 1000; //The page itself is not built in this request: ids of its widgets must not come again
+        if (!$this->hasOwnSchema()) {
+            $this->collectItems();
         }
 
-        return $this->ownCatalog($this->view->render($this->catalogView(), ['page' => $this]));
+        return $this->ownCatalog(self::numbered(self::OWN_IDS + 100, function () {
+            return $this->view->render($this->catalogView(), ['page' => $this]);
+        }));
     }
 
     /** On an own page there is no view of the theme around the catalog: its styles and its container are given here. */
