@@ -13,6 +13,10 @@
             var self = this;
             
             var cart = sx.Shop.getCartData();
+            // Сервер отказал (неверный телефон) — чисел корзины в ответе нет, на странице остаются прежние.
+            if (!cart || !cart.moneyItems) {
+                return this;
+            }
 
             this._updateOrderResultBlock("sx-money-items", cart.moneyItems.amount, cart.moneyItems.convertAndFormat);
             this._updateOrderResultBlock("sx-money-delivery", cart.moneyDelivery.amount, cart.moneyDelivery.convertAndFormat);
