@@ -28,6 +28,14 @@ How to use
 How to use for SkeekS CMS
 ----------
 
+### Страница бренда и коллекции
+
+Каталог бренда и коллекции — отдельные файлы: `views/modules/shop/brand/_catalog.php` и `views/modules/shop/collection/_catalog.php`. Их выводит и штатная страница (`view.php`), и своя страница из `skeeks/cms-site-blocks`.
+
+- Крошки, заголовок окна, `noindex` и разметку для поисковиков дают `helpers\BrandPage` и `helpers\CollectionPage` (общее — `helpers\RecordPage`). В своём виде проекта не повторяйте эти правила, зовите помощника.
+- Проект, который переписал `view.php`, продолжает выводить свой файл, пока бренду или коллекции не назначен шаблон.
+- Контейнер каталога на своей странице всегда `sx-own-catalog`, номера виджетов в нём начинаются с 3000: по ним первый показ и запрос фильтров находят друг друга.
+
 Links
 ----------
 * [Github](https://github.com/skeeks-cms/theme-unify-shop)
