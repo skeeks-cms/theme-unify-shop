@@ -116,7 +116,15 @@ class CollectionPage extends RecordPage
 
     public function catalog(): string
     {
-        return $this->count ? parent::catalog() : '';
+        if (!$this->count) {
+            return '';
+        }
+        //Фильтр приходит вторым запросом, а свой параметр адреса называет только он: без этого открытие адреса с отбором переводит на адрес без него
+        if ($canUrl = \Yii::$app->seo->canUrl) {
+            $canUrl->ADDimportant_pname('f');
+        }
+
+        return parent::catalog();
     }
 
     protected function catalogView(): string
