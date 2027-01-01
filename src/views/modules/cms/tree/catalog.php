@@ -140,6 +140,8 @@ foreach ([$eavFiltersHandler, $shopDataFiltersHandler, $priceFiltersHandler] as 
 
 
 $data = \skeeks\cms\shop\components\ShopComponent::getAgregateCategoryData($dataProvider->query, @$savedFilter ? $savedFilter : $model, $filtersData, $filtersWidget->getAvailabilityHandler()->value);
+//Числа раздела посчитаны только что, а не взяты из кеша — в них есть и число товаров списка
+$total = class_exists(\skeeks\cms\shop\helpers\SectionSummary::class) ? \skeeks\cms\shop\helpers\SectionSummary::totalOf($dataProvider->query) : null;
 \Yii::$app->shop->filterByTypeContentElementQuery($dataProvider->query);
 
 //print_r($dataProvider->query->createCommand()->rawSql);die;
@@ -154,7 +156,7 @@ if ($q->having && isset($q->select['realPrice'])) {
     $realPrice = $q->select['realPrice'];
     $select['realPrice'] = $realPrice;
 }
-$total = $q->select($select)->limit(-1)->offset(-1)->orderBy([])->count('*');
+$total = $total ?? $q->select($select)->limit(-1)->offset(-1)->orderBy([])->count('*');
 $dataProvider->setTotalCount($total);
 
 //Пустой листинг не индексируем, но ссылки с него обходим
